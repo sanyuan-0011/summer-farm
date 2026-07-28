@@ -3,870 +3,950 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>暑假学习农场 - 在线预览版</title>
+<title>醒醒的学习工作台</title>
 <style>
 :root {
-  --pink: #FFB6C1; --pink-light: #FFE4E9;
-  --green: #A8E6CF; --green-light: #E0FFF0;
-  --yellow: #FFE5A0; --blue: #B5D5F5;
-  --text: #5A4A6A; --muted: #9B8CA8;
+  --primary: #2E7D32;
+  --primary-light: #4CAF50;
+  --primary-soft: #E8F5E9;
+  --accent: #FF9800;
+  --text: #333;
+  --muted: #757575;
+  --bg: #F5F5F5;
   --card: #FFFFFF;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: linear-gradient(180deg, #FFF5F0 0%, #F0F7FF 100%);
-  color: var(--text); font-size: 16px;
-  max-width: 450px; margin: 0 auto; min-height: 100vh;
-  position: relative; padding-bottom: 70px;
+  background: var(--bg); color: var(--text); font-size: 16px;
+  height: 100vh; overflow: hidden;
+}
+.app {
+  display: flex; height: 100vh; max-width: 1200px; margin: 0 auto;
 }
 
-/* 顶栏 */
-.top-bar { padding: 12px 16px; }
-.resource-bar {
-  display: flex; justify-content: space-around;
-  background: #fff; border-radius: 50px; padding: 10px;
-  box-shadow: 0 2px 12px rgba(180,160,180,.12);
+/* 左侧导航 */
+.sidebar {
+  width: 90px; background: linear-gradient(180deg, #2E7D32 0%, #1B5E20 100%);
+  color: #fff; display: flex; flex-direction: column; align-items: center;
+  padding: 16px 0; flex-shrink: 0; overflow-y: auto;
 }
-.resource-item { font-size: 15px; font-weight: 600; }
-.props-bar { display: flex; gap: 6px; margin-top: 8px; justify-content: center; }
-.prop-tag {
-  background: #fff; padding: 4px 10px; border-radius: 50px;
-  font-size: 13px; box-shadow: 0 1px 4px rgba(180,160,180,.1);
+.avatar-top { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 16px; }
+.nav-item {
+  width: 72px; display: flex; flex-direction: column; align-items: center;
+  padding: 10px 4px; margin: 4px 0; border-radius: 14px; cursor: pointer;
+  transition: .2s; position: relative; color: rgba(255,255,255,.8);
 }
-.prop-tag.shop { background: var(--pink-light); color: #FF6B9D; font-weight: 600; }
+.nav-item:hover { background: rgba(255,255,255,.1); }
+.nav-item.active { background: rgba(255,255,255,.2); color: #fff; }
+.nav-item.active::before {
+  content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+  width: 4px; height: 28px; background: #FFEB3B; border-radius: 0 4px 4px 0;
+}
+.nav-icon { font-size: 28px; }
+.nav-text { font-size: 12px; margin-top: 4px; }
 
-/* 等级卡 */
-.level-card {
-  background: linear-gradient(135deg, var(--pink-light), var(--green-light));
-  border-radius: 16px; margin: 8px 16px; padding: 16px;
-  display: flex; align-items: center; gap: 14px;
-  box-shadow: 0 4px 16px rgba(180,160,180,.15);
-}
-.avatar-circle {
-  width: 60px; height: 60px; border-radius: 50%; background: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 32px; position: relative; flex-shrink: 0;
-}
-.avatar-frame { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 22px; }
-.level-info { flex: 1; }
-.level-name { font-size: 18px; font-weight: 700; }
-.level-num { font-size: 13px; color: var(--muted); }
-.exp-bar { height: 8px; background: #fff; border-radius: 5px; overflow: hidden; margin-top: 6px; }
-.exp-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--green)); border-radius: 5px; transition: width .5s; }
-.exp-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
+/* 主内容区 */
+.main { flex: 1; overflow-y: auto; background: var(--bg); padding: 16px; }
 
-/* 标题 */
-.section-title { font-size: 20px; font-weight: 700; margin: 16px 16px 8px; display: flex; align-items: center; gap: 6px; }
+/* 顶部日期 */
+.date-header { text-align: center; font-size: 16px; color: var(--muted); margin-bottom: 16px; }
+.date-header strong { color: var(--primary); }
 
-/* 作业卡 */
-.task-card {
-  background: #fff; border-radius: 16px; margin: 8px 16px; padding: 14px;
-  display: flex; align-items: center; justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(180,160,180,.1); border: 2px solid transparent;
-  transition: all .3s;
+/* 统计卡 */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
 }
-.task-card.done { border-color: var(--green); background: #F0FFF5; }
-.task-left { display: flex; align-items: center; gap: 12px; flex: 1; }
-.task-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.task-icon.pink { background: var(--pink-light); }
-.task-icon.blue { background: #E0EBFF; }
-.task-icon.green { background: var(--green-light); }
-.task-name { font-size: 18px; font-weight: 700; }
-.task-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.task-items { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.task-item-tag { font-size: 10px; background: #F5F0F5; color: var(--muted); padding: 2px 8px; border-radius: 50px; }
-.task-right { flex-shrink: 0; }
-.btn-primary {
-  background: linear-gradient(90deg, var(--pink), #FF9DAC); color: #fff;
-  border: none; border-radius: 50px; padding: 10px 20px;
-  font-size: 15px; font-weight: 600; cursor: pointer;
+.stat-card {
+  background: var(--card); border-radius: 16px; padding: 16px 8px; text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,.05);
 }
-.btn-sm { padding: 8px 16px !important; font-size: 14px !important; }
-.done-badge { font-size: 14px; font-weight: 600; color: #4CAF50; padding: 8px 12px; cursor: pointer; }
+.stat-icon { font-size: 28px; }
+.stat-num { font-size: 28px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+.stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-/* 全完成 */
-.all-done-card {
-  background: linear-gradient(135deg, #FFF5F0, var(--pink-light));
-  border-radius: 16px; margin: 16px; padding: 20px; text-align: center;
-  box-shadow: 0 4px 20px rgba(255,182,193,.3);
+/* 卡片通用 */
+.card {
+  background: var(--card); border-radius: 18px; padding: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 16px;
 }
-.all-done-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .8s ease infinite alternate; }
-@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-.all-done-text { font-size: 20px; font-weight: 700; }
-.all-done-sub { font-size: 14px; color: var(--muted); margin: 6px 0 12px; }
-.btn-recovery {
-  background: #fff; color: #FF9DAC; border: 2px solid var(--pink);
-  border-radius: 50px; padding: 10px 20px; font-size: 15px; margin-top: 8px; cursor: pointer;
+.card-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.card-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.card-title { font-size: 19px; font-weight: 700; }
+.card-subtitle { font-size: 13px; color: var(--muted); }
+
+/* 学习任务网格 */
+.subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.subject-item {
+  background: #FAFAFA; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 10px;
+  cursor: pointer; transition: .2s; border: 2px solid transparent;
+}
+.subject-item:hover { background: var(--primary-soft); }
+.subject-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.subject-info { flex: 1; }
+.subject-name { font-size: 16px; font-weight: 700; }
+.subject-tags { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+/* 今日任务列表 */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task-row {
+  display: flex; align-items: center; gap: 12px; background: #FAFAFA;
+  border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: .2s;
+}
+.task-row:hover { background: var(--primary-soft); }
+.task-check {
+  width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--primary-light);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; color: transparent; flex-shrink: 0;
+}
+.task-row.done .task-check { background: var(--primary-light); color: #fff; border-color: var(--primary-light); }
+.task-row.done { background: #E8F5E9; }
+.task-emoji { font-size: 22px; }
+.task-name { flex: 1; font-size: 16px; font-weight: 500; }
+.task-reward { background: #E8F5E9; color: var(--primary); padding: 4px 10px; border-radius: 50px; font-size: 13px; font-weight: 600; }
+.task-row.done .task-reward { background: var(--primary-light); color: #fff; }
+
+/* 古诗卡 */
+.poem-card {
+  background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border-radius: 18px;
+  padding: 24px 16px; text-align: center;
+}
+.poem-title { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+.poem-author { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+.poem-content { font-size: 18px; line-height: 2; color: var(--text); }
+
+/* 数学题 */
+.math-tools { display: flex; gap: 10px; margin-bottom: 14px; }
+.math-tag {
+  padding: 6px 14px; border-radius: 50px; font-size: 13px; background: #EEE; color: var(--muted); cursor: pointer;
+}
+.math-tag.active { background: var(--primary-light); color: #fff; }
+.math-question {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  background: #FAFAFA; padding: 12px; border-radius: 12px;
+}
+.math-question input {
+  width: 70px; padding: 8px; border: 2px solid #DDD; border-radius: 10px;
+  font-size: 16px; text-align: center;
+}
+.math-question input.correct { border-color: #4CAF50; background: #E8F5E9; }
+.math-question input.wrong { border-color: #F44336; background: #FFEBEE; }
+.check-btn {
+  background: var(--primary-light); color: #fff; border: none; border-radius: 10px;
+  padding: 8px 16px; font-size: 14px; cursor: pointer; margin-left: auto;
+}
+.btn-outline {
+  background: #fff; color: var(--primary); border: 2px solid var(--primary-light);
+  border-radius: 50px; padding: 8px 18px; font-size: 14px; cursor: pointer; font-weight: 600;
 }
 
-/* 农场地块 */
-.plots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 16px; }
-.plot {
-  aspect-ratio: 1; border-radius: 12px;
-  background: linear-gradient(135deg, #F4E4C1, #E8D5A8);
-  border: 3px solid #D4B880; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; cursor: pointer;
-  position: relative; transition: transform .15s;
+/* 英语单词 */
+.word-cats { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.word-card {
+  display: inline-block; width: calc(50% - 6px); background: #FAFAFA; border-radius: 14px;
+  padding: 16px; text-align: center; margin-bottom: 12px; cursor: pointer; transition: .2s;
 }
-.plot:active { transform: scale(.95); }
-.plot.withered { background: linear-gradient(135deg, #D4B896, #C0A070); }
-.crop-icon { font-size: 32px; }
-.crop-icon.ripe { animation: shake .5s ease infinite alternate; }
-@keyframes shake { from { transform: rotate(-5deg) scale(1); } to { transform: rotate(5deg) scale(1.1); } }
-.crop-name { font-size: 10px; color: #6A4A2A; margin-top: 2px; }
-.crop-stage { font-size: 9px; color: #8A6A4A; }
-.empty-icon { font-size: 28px; opacity: .5; }
-.empty-text { font-size: 10px; color: #8A6A4A; margin-top: 2px; }
+.word-card:hover { background: var(--primary-soft); }
+.word-emoji { font-size: 40px; }
+.word-en { font-size: 20px; font-weight: 700; color: var(--primary); margin-top: 6px; }
+.word-cn { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.word-sentence { font-size: 12px; color: #999; margin-top: 4px; font-style: italic; }
 
-/* 动画层 */
-.bear-anim { position: fixed; top: 30%; left: 0; z-index: 90; animation: walk 3s ease forwards; pointer-events: none; }
-.bear-emoji { font-size: 60px; animation: shake2 .3s ease infinite; }
-@keyframes walk { 0% { left: -20%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 110%; opacity: 0; } }
-@keyframes shake2 { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-.thief-anim { position: fixed; top: 25%; right: 0; z-index: 90; animation: run 3s ease forwards; pointer-events: none; }
-.thief-emoji { font-size: 50px; }
-@keyframes run { 0% { right: -20%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { right: 110%; opacity: 0; } }
+/* 运动计时器 */
+.timer-box {
+  background: var(--primary-soft); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 12px;
+}
+.timer-display { font-size: 48px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.timer-btns { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+.timer-btn {
+  border: none; border-radius: 12px; padding: 12px 28px; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.timer-btn.start { background: var(--primary-light); color: #fff; }
+.timer-btn.stop { background: #F44336; color: #fff; }
 
-/* 弹窗 */
-.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 100; }
-.plant-modal, .prop-modal, .warn-modal, .success-modal, .reward-modal {
-  background: #fff; border-radius: 16px; width: 85%; padding: 20px; text-align: center;
-  animation: popIn .3s ease;
+/* 游戏区 */
+.game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.game-card {
+  background: #FAFAFA; border-radius: 14px; padding: 16px; text-align: center; cursor: pointer; transition: .2s;
 }
-@keyframes popIn { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
-.seed-options { display: flex; justify-content: space-around; margin-bottom: 12px; }
-.seed-option {
-  display: flex; flex-direction: column; align-items: center; padding: 10px;
-  border-radius: 10px; background: #F8F0F5; width: 30%; cursor: pointer;
-}
-.seed-option:active { background: var(--pink-light); }
-.seed-icon { font-size: 28px; }
-.seed-name { font-size: 12px; margin-top: 4px; text-align: center; }
-.seed-count { font-size: 11px; color: var(--muted); }
-.prop-option {
-  display: flex; align-items: center; gap: 10px; padding: 12px;
-  border-radius: 10px; background: #F0F7FF; margin-bottom: 8px; cursor: pointer;
-}
-.prop-option:active { background: #E0EBFF; }
-.prop-icon { font-size: 28px; }
-.prop-name { font-size: 16px; font-weight: 600; }
-.prop-desc { font-size: 12px; color: var(--muted); }
-.btn-cancel { background: #F5F0F5; color: var(--muted); border: none; border-radius: 50px; padding: 10px 20px; font-size: 15px; margin-top: 8px; cursor: pointer; }
-.warn-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .5s ease infinite alternate; }
-.warn-text { font-size: 16px; font-weight: 600; white-space: pre-line; margin-bottom: 8px; }
-.punish-msg { font-size: 14px; color: #FF6B6B; margin: 4px 0; background: #FFF0F0; padding: 6px; border-radius: 8px; }
-.warn-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-.reward-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .6s ease infinite alternate; }
-.reward-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; white-space: pre-line; }
-.success-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .6s ease infinite alternate; }
-.success-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+.game-card:hover { background: var(--primary-soft); }
+.game-icon { font-size: 40px; }
+.game-name { font-size: 16px; font-weight: 700; margin-top: 6px; }
+.game-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-/* 商店 */
-.shop-item {
-  background: #fff; border-radius: 12px; padding: 14px; margin: 0 16px 8px;
-  display: flex; align-items: center; justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(180,160,180,.1);
+/* 游戏界面 */
+.game-board {
+  background: #FAFAFA; border-radius: 14px; padding: 16px; text-align: center;
 }
-.item-name { font-size: 17px; font-weight: 700; }
-.item-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.item-price { font-size: 16px; color: var(--pink); font-weight: 600; margin-top: 4px; }
-.owned-badge { background: #F0FFF5; color: #4CAF50; padding: 8px 12px; border-radius: 50px; font-size: 14px; font-weight: 600; }
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 320px; margin: 16px auto; }
+.memory-card {
+  aspect-ratio: 1; background: var(--primary-light); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+  cursor: pointer; transition: .3s; user-select: none;
+}
+.memory-card.flipped { background: #fff; border: 2px solid var(--primary-light); }
+.memory-card.matched { background: #C8E6C9; }
 
-/* 记录 */
-.record-row { display: flex; justify-content: space-around; }
-.record-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; }
-.record-date { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-.empty-box { background: #fff; border-radius: 12px; margin: 0 16px 16px; padding: 24px; text-align: center; }
-.empty-icon { font-size: 40px; }
-.empty-text { font-size: 16px; color: var(--muted); margin-top: 8px; }
-.empty-sub { font-size: 13px; color: #B0A8B9; margin-top: 4px; }
+/* 2048 */
+.board2048 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 300px; margin: 16px auto; background: #BBADA0; padding: 8px; border-radius: 8px; }
+.cell2048 { aspect-ratio: 1; background: #CDC1B4; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #776E65; }
 
-/* 个人 */
-.cert-card {
-  background: linear-gradient(135deg, #FFF5E0, #FFE5A0);
-  border: 2px solid #FFD8A8; border-radius: 12px; margin: 0 16px 8px;
-  padding: 16px; text-align: center;
+/* 家务 */
+.chore-list { display: flex; flex-direction: column; gap: 10px; }
+.chore-item {
+  display: flex; align-items: center; gap: 12px; background: #FAFAFA;
+  border-radius: 14px; padding: 14px;
 }
-.cert-emoji { font-size: 40px; }
-.cert-name { font-size: 18px; font-weight: 700; margin-top: 4px; }
-.cert-desc { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
-.deco-item { background: #fff; border-radius: 10px; padding: 12px; margin: 0 16px 6px; }
-.deco-name { font-size: 16px; font-weight: 600; }
-.deco-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.chore-icon { font-size: 28px; }
+.chore-name { flex: 1; font-size: 16px; font-weight: 500; }
+.chore-btn {
+  background: var(--primary-light); color: #fff; border: none; border-radius: 50px;
+  padding: 8px 16px; font-size: 14px; cursor: pointer;
+}
+.chore-item.done { background: #E8F5E9; }
+.chore-item.done .chore-btn { background: #999; }
 
-/* 底部导航 */
-.tabbar {
-  position: fixed; bottom: 0; left: 0; right: 0; max-width: 450px; margin: 0 auto;
-  background: #fff; display: flex; border-top: 1px solid #f0f0f0;
-  padding: 6px 0; z-index: 50;
+/* 科普 */
+.fact-card { background: #E3F2FD; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.fact-title { font-size: 16px; font-weight: 700; color: #1565C0; margin-bottom: 6px; }
+.fact-content { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+/* 奖励 */
+.badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.badge-item {
+  background: #FAFAFA; border-radius: 14px; padding: 14px; text-align: center;
+  opacity: .5;
 }
-.tab-item {
-  flex: 1; text-align: center; font-size: 11px; color: #B0A8B9;
-  cursor: pointer; padding: 6px 0; transition: color .2s;
+.badge-item.earned { opacity: 1; background: linear-gradient(135deg, #FFF8E1, #FFECB3); }
+.badge-icon { font-size: 36px; }
+.badge-name { font-size: 12px; font-weight: 600; margin-top: 6px; }
+
+/* 底部安全区 */
+.bottom-pad { height: 20px; }
+
+/* 隐藏旧tabbar */
+.tabbar { display: none; }
+
+@media (max-width: 480px) {
+  .sidebar { width: 76px; }
+  .nav-icon { font-size: 24px; }
+  .nav-text { font-size: 10px; }
+  .subject-grid { grid-template-columns: 1fr; }
+  .word-card { width: 100%; }
 }
-.tab-item.active { color: #FF6B9D; }
-.tab-icon { font-size: 20px; display: block; }
 </style>
 </head>
 <body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="avatar-top">👦</div>
+    <div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span><span class="nav-text">工作台</span></div>
+    <div class="nav-item" data-page="chinese"><span class="nav-icon">📖</span><span class="nav-text">语文</span></div>
+    <div class="nav-item" data-page="math"><span class="nav-icon">🔢</span><span class="nav-text">数学</span></div>
+    <div class="nav-item" data-page="english"><span class="nav-icon">🔤</span><span class="nav-text">英语</span></div>
+    <div class="nav-item" data-page="sport"><span class="nav-icon">⚽</span><span class="nav-text">运动</span></div>
+    <div class="nav-item" data-page="games"><span class="nav-icon">🎮</span><span class="nav-text">益智</span></div>
+    <div class="nav-item" data-page="chores"><span class="nav-icon">🧹</span><span class="nav-text">家务</span></div>
+    <div class="nav-item" data-page="science"><span class="nav-icon">🔬</span><span class="nav-text">科普</span></div>
+    <div class="nav-item" data-page="rewards"><span class="nav-icon">🏆</span><span class="nav-text">奖励</span></div>
+  </aside>
 
-<!-- 作业页 -->
-<div id="page-home" class="page">
-  <div class="top-bar">
-    <div class="resource-bar">
-      <span class="resource-item">💰 <span id="coins">0</span></span>
-      <span class="resource-item">☀️ <span id="sunshine">0</span></span>
-      <span class="resource-item">📜<span id="seedC">0</span> 🔢<span id="seedM">0</span> 🔤<span id="seedE">0</span></span>
-    </div>
-  </div>
-
-  <div class="level-card">
-    <div class="avatar-circle">
-      <span>🐰</span>
-      <span class="avatar-frame" id="avatarFrame"></span>
-    </div>
-    <div class="level-info">
-      <div class="level-name" id="levelTitle">农场萌新</div>
-      <div class="level-num">Lv.<span id="level">0</span></div>
-      <div class="exp-bar"><div class="exp-fill" id="expFill" style="width:0%"></div></div>
-      <div class="exp-text">今日作业进度 <span id="progress">0</span>%</div>
-    </div>
-  </div>
-
-  <div class="section-title">📋 今日作业</div>
-
-  <div class="task-card" id="card-chinese">
-    <div class="task-left">
-      <div class="task-icon pink">📖</div>
-      <div>
-        <div class="task-name">语文</div>
-        <div class="task-desc">背诵古诗+生字默写</div>
-        <div class="task-items"><span class="task-item-tag">山行</span><span class="task-item-tag">赠刘景文</span><span class="task-item-tag">夜书所见</span></div>
-      </div>
-    </div>
-    <div class="task-right" id="btn-chinese"></div>
-  </div>
-
-  <div class="task-card" id="card-math">
-    <div class="task-left">
-      <div class="task-icon blue">🔢</div>
-      <div>
-        <div class="task-name">数学</div>
-        <div class="task-desc">口算20题+应用题2道</div>
-        <div class="task-items"><span class="task-item-tag">口算练习</span><span class="task-item-tag">竖式计算</span><span class="task-item-tag">应用题</span></div>
-      </div>
-    </div>
-    <div class="task-right" id="btn-math"></div>
-  </div>
-
-  <div class="task-card" id="card-english">
-    <div class="task-left">
-      <div class="task-icon green">🔤</div>
-      <div>
-        <div class="task-name">英语</div>
-        <div class="task-desc">单词听写+课文朗读</div>
-        <div class="task-items"><span class="task-item-tag">Unit1单词</span><span class="task-item-tag">课文跟读</span><span class="task-item-tag">英文儿歌</span></div>
-      </div>
-    </div>
-    <div class="task-right" id="btn-english"></div>
-  </div>
-
-  <div id="allDoneArea"></div>
-</div>
-
-<!-- 农场页 -->
-<div id="page-farm" class="page" style="display:none">
-  <div class="top-bar">
-    <div class="resource-bar">
-      <span class="resource-item">💰 <span id="fcoins">0</span></span>
-      <span class="resource-item">☀️ <span id="fsun">0</span></span>
-      <span class="resource-item">📜<span id="fseedC">0</span> 🔢<span id="fseedM">0</span> 🔤<span id="fseedE">0</span></span>
-    </div>
-    <div class="props-bar">
-      <span class="prop-tag">🌈<span id="pWater">0</span></span>
-      <span class="prop-tag">🌾<span id="pScare">0</span></span>
-      <span class="prop-tag">🐕<span id="pDog">0</span></span>
-      <span class="prop-tag shop" onclick="goPage('shop')">🛒 商店</span>
-    </div>
-  </div>
-
-  <div class="section-title">🌻 我的农场 <span style="font-size:13px;color:var(--muted);font-weight:400">点击空地种植，点击成熟作物收获</span></div>
-
-  <div class="plots-grid" id="plotsGrid"></div>
-</div>
-
-<!-- 商店页 -->
-<div id="page-shop" class="page" style="display:none">
-  <div class="top-bar"><div class="resource-bar"><span class="resource-item" style="margin:0 auto">💰 金币 <span id="shopCoins">0</span></span></div></div>
-  <div class="section-title">🛒 农场商店</div>
-  <div style="font-size:13px;color:var(--muted);text-align:center;margin:0 16px 16px">完成作业赚金币，来买道具和装饰吧~</div>
-  <div id="shopList"></div>
-</div>
-
-<!-- 记录页 -->
-<div id="page-record" class="page" style="display:none">
-  <div class="section-title">📅 打卡记录</div>
-  <div class="card" style="background:#fff;border-radius:16px;margin:8px 16px;padding:14px">
-    <div class="record-date">今日</div>
-    <div class="record-row" id="todayRecord"></div>
-  </div>
-  <div class="section-title">📜 历史记录</div>
-  <div id="historyList"></div>
-</div>
-
-<!-- 个人页 -->
-<div id="page-mine" class="page" style="display:none">
-  <div class="level-card">
-    <div class="avatar-circle"><span>🐣</span><span class="avatar-frame" id="mAvatarFrame"></span></div>
-    <div class="level-info">
-      <div class="level-name">醒醒</div>
-      <div class="level-num"><span id="mLevelTitle">农场萌新</span> · Lv.<span id="mLevel">0</span></div>
-      <div class="exp-bar"><div class="exp-fill" id="mExpFill" style="width:0%"></div></div>
-      <div style="margin-top:6px;display:flex;gap:12px;font-size:15px;font-weight:600">💰<span id="mCoins">0</span> ☀️<span id="mSun">0</span></div>
-    </div>
-  </div>
-  <div class="section-title">🏆 我的奖状</div>
-  <div id="certList"></div>
-  <div class="section-title">🎨 我的装饰</div>
-  <div id="decoList"></div>
-</div>
-
-<!-- 底部导航 -->
-<div class="tabbar">
-  <div class="tab-item active" onclick="goPage('home')"><span class="tab-icon">📋</span>作业</div>
-  <div class="tab-item" onclick="goPage('farm')"><span class="tab-icon">🌻</span>我的农场</div>
-  <div class="tab-item" onclick="goPage('shop')"><span class="tab-icon">🛒</span>商店</div>
-  <div class="tab-item" onclick="goPage('record')"><span class="tab-icon">📅</span>记录</div>
-  <div class="tab-item" onclick="goPage('mine')"><span class="tab-icon">🐣</span>我的</div>
+  <main class="main" id="mainArea">
+    <!-- 动态内容 -->
+  </main>
 </div>
 
 <script>
-// ===== 配置 =====
-const CROPS = {
-  chinese: { name:'汉字萝卜', icon:'🥕', seedIcon:'📜', growHours:[0,0.02,0.05,0.1], stages:['seed','sprout','leaf','ripe'], reward:{coins:15,exp:8} },
-  math: { name:'数字向日葵', icon:'🌻', seedIcon:'🔢', growHours:[0,0.02,0.05,0.1], stages:['seed','sprout','leaf','ripe'], reward:{coins:15,exp:8} },
-  english: { name:'ABC草莓', icon:'🍓', seedIcon:'🔤', growHours:[0,0.02,0.05,0.1], stages:['seed','sprout','leaf','ripe'], reward:{coins:15,exp:8} }
+// ===== 数据 =====
+const subjects = {
+  chinese: { name: '语文', icon: '📖', color: '#E8F5E9', items: '古诗·写话·练字·阅读' },
+  math: { name: '数学', icon: '🔢', color: '#E3F2FD', items: '计算·乘法·思维' },
+  english: { name: '英语', icon: '🔤', color: '#FFF3E0', items: '单词·动物·日常' },
+  sport: { name: '运动', icon: '⚽', color: '#FCE4EC', items: '跳绳·散步' },
+  games: { name: '益智', icon: '🎮', color: '#F3E5F5', items: '记忆·数独·2048' },
+  chores: { name: '家务', icon: '🧹', color: '#E0F2F1', items: '整理·打扫·洗碗' },
+  science: { name: '科普', icon: '🔬', color: '#E1F5FE', items: '自然·天文·动物' }
 };
-const SHOP_ITEMS = [
-  {id:'rainbow_water',name:'🌈 彩虹水滴',desc:'让作物立刻成熟1阶段',price:30,type:'prop'},
-  {id:'scarecrow',name:'🌾 稻草人',desc:'24小时防小狗熊',price:50,type:'prop'},
-  {id:'guard_dog',name:'🐕 看门狗',desc:'7天防NPC偷金币',price:80,type:'prop'},
-  {id:'cert_gardener',name:'🏆 优秀小园丁奖状',desc:'虚拟奖状可截图',price:100,type:'decoration'},
-  {id:'avatar_crown',name:'👑 公主头像框',desc:'显示皇冠头像框',price:120,type:'decoration'},
-  {id:'avatar_rabbit',name:'🐰 兔兔头像框',desc:'显示兔兔头像框',price:120,type:'decoration'}
-];
-const BEAR_CHANCE = 0.6, THIEF_CHANCE = 0.3, THIEF_AMOUNT = [5,15];
-const EXP_PER_LEVEL = 50;
-const LEVEL_TITLES = ['农场萌新','小园丁','种植能手','农场主','农场达人','传奇农场主'];
-const REWARD = { SUN:1, SEED:1, COIN_ALL:20, EXP:10 };
 
-// ===== 数据层 =====
+const poems = [
+  { title: '宿新市徐公店', author: '宋 · 杨万里', content: ['篱落疏疏一径深，', '树头花落未成阴。', '儿童急走追黄蝶，', '飞入菜花无处寻。'] },
+  { title: '山行', author: '唐 · 杜牧', content: ['远上寒山石径斜，', '白云生处有人家。', '停车坐爱枫林晚，', '霜叶红于二月花。'] },
+  { title: '赠刘景文', author: '宋 · 苏轼', content: ['荷尽已无擎雨盖，', '菊残犹有傲霜枝。', '一年好景君须记，', '最是橙黄橘绿时。'] }
+];
+
+const words = {
+  fruit: [
+    { emoji: '🍎', en: 'apple', cn: '苹果', sentence: 'I like apples.' },
+    { emoji: '🍌', en: 'banana', cn: '香蕉', sentence: 'A yellow banana.' },
+    { emoji: '🍇', en: 'grape', cn: '葡萄', sentence: 'Grapes are sweet.' },
+    { emoji: '🍊', en: 'orange', cn: '橙子', sentence: 'An orange orange.' }
+  ],
+  animal: [
+    { emoji: '🐶', en: 'dog', cn: '狗', sentence: 'I have a dog.' },
+    { emoji: '🐱', en: 'cat', cn: '猫', sentence: 'The cat is cute.' },
+    { emoji: '🐦', en: 'bird', cn: '鸟', sentence: 'A bird can fly.' },
+    { emoji: '🐟', en: 'fish', cn: '鱼', sentence: 'Fish swim in water.' }
+  ],
+  daily: [
+    { emoji: '🏠', en: 'home', cn: '家', sentence: 'I go home.' },
+    { emoji: '🏫', en: 'school', cn: '学校', sentence: 'I like school.' },
+    { emoji: '👨‍🏫', en: 'teacher', cn: '老师', sentence: 'My teacher is kind.' },
+    { emoji: '👨‍👩‍👦', en: 'family', cn: '家庭', sentence: 'I love my family.' }
+  ]
+};
+
+const facts = [
+  { title: '🦕 恐龙为什么灭绝？', content: '科学家认为，约6600万年前一颗小行星撞击地球，导致气候巨变，恐龙逐渐灭绝。' },
+  { title: '🌙 月亮为什么会变化？', content: '月亮本身不发光，我们看到的月光是太阳照在月球上的反射。月球绕着地球转，所以每天形状不同。' },
+  { title: '🌵 仙人掌的刺是什么？', content: '仙人掌的刺其实是它的叶子退化形成的，这样可以减少水分蒸发，适应沙漠干旱环境。' },
+  { title: '🐝 蜜蜂为什么会蜇人？', content: '蜜蜂蜇人是为了保护蜂巢。但蜜蜂蜇人后自己也会受伤，所以它一般只在感到危险时才蜇人。' }
+];
+
+const badges = [
+  { id: 'early', icon: '🌅', name: '早起之星', condition: '每天8点前打卡' },
+  { id: 'all', icon: '✅', name: '全科完成', condition: '语数英全完成' },
+  { id: 'sport', icon: '⚽', name: '运动健将', condition: '运动打卡7天' },
+  { id: 'reader', icon: '📚', name: '阅读达人', condition: '连续阅读10天' },
+  { id: 'helper', icon: '🧹', name: '家务小能手', condition: '完成10次家务' },
+  { id: 'master', icon: '🧠', name: '益智高手', condition: '通关任意益智游戏' }
+];
+
+let data = loadData();
+let currentPage = 'home';
+let timerInterval = null;
+
 function loadData() {
-  let d = localStorage.getItem('summerFarmH5');
+  let d = localStorage.getItem('xingxingDesk');
   if (!d) {
     d = {
-      coins:0, sunshine:0, exp:0, level:0, lastDate:'',
-      seeds:{chinese:0,math:0,english:0},
-      inventory:{chinese:0,math:0,english:0},
-      plots: Array.from({length:6}, (_,i) => ({id:i, crop:null, stage:0, plantTime:null, waterTime:null, withered:false})),
-      homework:{date:'',chinese:false,math:false,english:false},
-      props:{rainbow_water:0,scarecrow:0,guard_dog:0,_recovered:false},
-      decorations:[], records:[]
+      points: 0,
+      tasks: {
+        chinese: [
+          { id: 'c1', name: '背诵一首古诗', emoji: '📜', done: false, reward: 10 },
+          { id: 'c2', name: '看图写话一篇', emoji: '✏️', done: false, reward: 10 },
+          { id: 'c3', name: '练字20分钟', emoji: '✍️', done: false, reward: 10 },
+          { id: 'c4', name: '阅读理解一篇', emoji: '📚', done: false, reward: 10 },
+          { id: 'c5', name: '绘本阅读', emoji: '🌙', done: false, reward: 10 }
+        ],
+        math: [
+          { id: 'm1', name: '计算题100以内', emoji: '➕', done: false, reward: 10 },
+          { id: 'm2', name: '九九乘法表', emoji: '✖️', done: false, reward: 10 },
+          { id: 'm3', name: '思维练习题', emoji: '🧠', done: false, reward: 10 }
+        ],
+        english: [
+          { id: 'e1', name: '学习英语单词', emoji: '🔤', done: false, reward: 10 }
+        ],
+        sport: [
+          { id: 's1', name: '跳绳20分钟', emoji: '🤸', done: false, reward: 10 },
+          { id: 's2', name: '散步30分钟', emoji: '🚶', done: false, reward: 10 }
+        ]
+      },
+      chores: [
+        { id: 'h1', name: '整理书桌', emoji: '📚', done: false, reward: 5 },
+        { id: 'h2', name: '扫地', emoji: '🧹', done: false, reward: 5 },
+        { id: 'h3', name: '帮忙洗碗', emoji: '🍽️', done: false, reward: 5 },
+        { id: 'h4', name: '叠衣服', emoji: '👕', done: false, reward: 5 }
+      ],
+      earnedBadges: [],
+      gameWon: false
     };
   } else {
     d = JSON.parse(d);
   }
   return d;
 }
-function saveData(d) { localStorage.setItem('summerFarmH5', JSON.stringify(d)); }
-let DB = loadData();
+function saveData() { localStorage.setItem('xingxingDesk', JSON.stringify(data)); }
 
-function todayStr() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-
-function checkDailyReset() {
-  const today = todayStr();
-  if (DB.lastDate !== today) {
-    if (DB.lastDate !== '') {
-      DB.records.unshift({date:DB.lastDate, chinese:DB.homework.chinese, math:DB.homework.math, english:DB.homework.english});
-      if (DB.records.length > 30) DB.records = DB.records.slice(0,30);
-    }
-    DB.homework = {date:today, chinese:false, math:false, english:false};
-    DB.lastDate = today;
-    DB.props._recovered = false;
-    saveData(DB);
-  }
+function todayStr() {
+  const d = new Date();
+  const week = ['周日','周一','周二','周三','周四','周五','周六'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${week[d.getDay()]}`;
 }
 
-function calcPlotState(plot) {
-  if (!plot.crop) return {stage:0, withered:false, ripe:false, empty:true};
-  const cfg = CROPS[plot.crop];
-  const elapsed = (Date.now() - plot.plantTime) / 1000 / 3600;
-  let stage = 0;
-  for (let i = 0; i < cfg.growHours.length; i++) if (elapsed >= cfg.growHours[i]) stage = i;
-  let withered = false;
-  if (stage === cfg.growHours.length - 1) {
-    if (elapsed - cfg.growHours[cfg.growHours.length-1] >= 24) withered = true;
-  }
-  return { stage, withered, ripe: stage === cfg.growHours.length-1 && !withered, empty:false };
+function getDoneCount() {
+  let count = 0;
+  Object.values(data.tasks).forEach(list => list.forEach(t => { if (t.done) count++; }));
+  data.chores.forEach(c => { if (c.done) count++; });
+  return count;
+}
+function getTotalCount() {
+  let count = 0;
+  Object.values(data.tasks).forEach(list => count += list.length);
+  count += data.chores.length;
+  return count;
 }
 
-// ===== 渲染 =====
-function goPage(page) {
-  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-  document.getElementById('page-' + page).style.display = 'block';
-  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-  event.currentTarget.classList.add('active');
-  if (page === 'home') renderHome();
-  if (page === 'farm') renderFarm();
-  if (page === 'shop') renderShop();
-  if (page === 'record') renderRecord();
-  if (page === 'mine') renderMine();
+// ===== 页面渲染 =====
+function render(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('.nav-item[data-page="' + page + '"]').classList.add('active');
+  const main = document.getElementById('mainArea');
+  main.innerHTML = '';
+  if (page === 'home') renderHome(main);
+  else if (page === 'chinese') renderChinese(main);
+  else if (page === 'math') renderMath(main);
+  else if (page === 'english') renderEnglish(main);
+  else if (page === 'sport') renderSport(main);
+  else if (page === 'games') renderGames(main);
+  else if (page === 'chores') renderChores(main);
+  else if (page === 'science') renderScience(main);
+  else if (page === 'rewards') renderRewards(main);
 }
 
-function renderHome() {
-  checkDailyReset();
-  const doneCount = [DB.homework.chinese, DB.homework.math, DB.homework.english].filter(Boolean).length;
-  const allDone = doneCount === 3;
-  const levelTitle = LEVEL_TITLES[Math.min(DB.level, LEVEL_TITLES.length-1)];
+function renderHome(main) {
+  const total = getTotalCount();
+  const done = getDoneCount();
+  const rate = total > 0 ? Math.round(done / total * 100) : 0;
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-num">${total}</div><div class="stat-label">学习项</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num">${done}</div><div class="stat-label">今日完成</div></div>
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-num">${rate}%</div><div class="stat-label">完成率</div></div>
+    </div>
 
-  document.getElementById('coins').textContent = DB.coins;
-  document.getElementById('sunshine').textContent = DB.sunshine;
-  document.getElementById('seedC').textContent = DB.seeds.chinese;
-  document.getElementById('seedM').textContent = DB.seeds.math;
-  document.getElementById('seedE').textContent = DB.seeds.english;
-  document.getElementById('levelTitle').textContent = levelTitle;
-  document.getElementById('level').textContent = DB.level;
-  document.getElementById('expFill').style.width = Math.min(100, DB.exp/EXP_PER_LEVEL*100) + '%';
-  document.getElementById('progress').textContent = Math.round(doneCount/3*100);
-
-  ['chinese','math','english'].forEach(s => {
-    const card = document.getElementById('card-' + s);
-    const btnArea = document.getElementById('btn-' + s);
-    if (DB.homework[s]) {
-      card.classList.add('done');
-      btnArea.innerHTML = '<span class="done-badge" onclick="undoSubject(\''+s+'\')">✅ 已完成</span>';
-    } else {
-      card.classList.remove('done');
-      btnArea.innerHTML = '<button class="btn-primary btn-sm" onclick="completeSubject(\''+s+'\')">完成</button>';
-    }
-  });
-
-  const ada = document.getElementById('allDoneArea');
-  if (allDone) {
-    ada.innerHTML = `<div class="all-done-card">
-      <div class="all-done-emoji">🎉</div>
-      <div class="all-done-text">今日作业全部完成！</div>
-      <div class="all-done-sub">已获得3☀️ + 3🌱 + ${REWARD.COIN_ALL}金币</div>
-      <button class="btn-primary" onclick="goPage2('farm')">去农场看看 🌱</button>
-      ${!DB.props._recovered ? '<button class="btn-recovery" onclick="claimRecovery()">🎁 领取恢复道具</button>' : ''}
-    </div>`;
-  } else {
-    ada.innerHTML = '';
-  }
-}
-
-function goPage2(page) {
-  // 从卡片内调用，手动切换tab
-  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-  document.getElementById('page-' + page).style.display = 'block';
-  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-item')[page === 'farm' ? 1 : 0].classList.add('active');
-  if (page === 'farm') renderFarm();
-}
-
-function completeSubject(s) {
-  checkDailyReset();
-  if (DB.homework[s]) { toast('这科作业今天已经完成啦~'); return; }
-  DB.homework[s] = true;
-  DB.sunshine += REWARD.SUN;
-  DB.seeds[s] += REWARD.SEED;
-  DB.exp += REWARD.EXP;
-  while (DB.exp >= EXP_PER_LEVEL) { DB.exp -= EXP_PER_LEVEL; DB.level++; }
-  const allDone = DB.homework.chinese && DB.homework.math && DB.homework.english;
-  let msg = `✅ ${s==='chinese'?'语文':s==='math'?'数学':'英语'}完成！+1☀️ +1${CROPS[s].seedIcon}种子`;
-  if (allDone) { DB.coins += REWARD.COIN_ALL; msg += `\n🎉 三科全完成！额外${REWARD.COIN_ALL}金币！`; }
-  saveData(DB);
-  showModal('reward', '🌟', msg);
-  renderHome();
-}
-
-function undoSubject(s) {
-  if (!DB.homework[s]) { toast('这科作业还没完成呢'); return; }
-  if (confirm('确定取消这科作业的打卡吗？奖励会扣回哦')) {
-    DB.homework[s] = false;
-    DB.sunshine = Math.max(0, DB.sunshine - REWARD.SUN);
-    DB.seeds[s] = Math.max(0, DB.seeds[s] - REWARD.SEED);
-    DB.exp = Math.max(0, DB.exp - REWARD.EXP);
-    saveData(DB);
-    renderHome();
-  }
-}
-
-function claimRecovery() {
-  const allDone = DB.homework.chinese && DB.homework.math && DB.homework.english;
-  if (!allDone) { toast('还有作业没完成，补完后才能领取哦'); return; }
-  if (DB.props._recovered) { toast('今天已经领取过了'); return; }
-  let recovered = 0;
-  DB.plots.forEach(p => { if (p.withered) { p.withered = false; recovered++; } });
-  DB.props._recovered = true;
-  DB.props.rainbow_water += 1;
-  saveData(DB);
-  toast(`🎉 恢复了${recovered}块枯萎作物，+1彩虹水滴`);
-  renderHome();
-}
-
-// ===== 农场 =====
-let currentPlotIndex = -1;
-
-function renderFarm() {
-  checkDailyReset();
-  document.getElementById('fcoins').textContent = DB.coins;
-  document.getElementById('fsun').textContent = DB.sunshine;
-  document.getElementById('fseedC').textContent = DB.seeds.chinese;
-  document.getElementById('fseedM').textContent = DB.seeds.math;
-  document.getElementById('fseedE').textContent = DB.seeds.english;
-  document.getElementById('pWater').textContent = DB.props.rainbow_water;
-  document.getElementById('pScare').textContent = DB.props.scarecrow;
-  document.getElementById('pDog').textContent = DB.props.guard_dog;
-
-  const grid = document.getElementById('plotsGrid');
-  grid.innerHTML = '';
-  DB.plots.forEach((plot, i) => {
-    const state = calcPlotState(plot);
-    const div = document.createElement('div');
-    div.className = 'plot' + (state.withered ? ' withered' : '');
-    if (plot.crop) {
-      const cfg = CROPS[plot.crop];
-      const icons = { seed:'🌱', sprout:'🌿', leaf:'🍀', ripe: cfg.icon };
-      const icon = state.withered ? '🥀' : (icons[cfg.stages[state.stage]] || '🌱');
-      const label = state.withered ? '枯萎了' : ['种子','发芽','生长','成熟'][state.stage];
-      div.innerHTML = `<div class="crop-icon ${state.ripe?'ripe':''}">${icon}</div><div class="crop-name">${cfg.name}</div><div class="crop-stage">${label}</div>`;
-    } else {
-      div.innerHTML = `<div class="empty-icon">🟫</div><div class="empty-text">点击种植</div>`;
-    }
-    div.onclick = () => onPlotTap(i);
-    grid.appendChild(div);
-  });
-}
-
-function onPlotTap(i) {
-  const plot = DB.plots[i];
-  const state = calcPlotState(plot);
-  if (!plot.crop) {
-    currentPlotIndex = i;
-    showPlantModal();
-  } else if (state.withered) {
-    plot.crop = null; plot.stage = 0; plot.plantTime = null;
-    saveData(DB);
-    toast('清理了枯萎的作物');
-    renderFarm();
-  } else if (state.ripe) {
-    const cfg = CROPS[plot.crop];
-    DB.inventory[plot.crop] = (DB.inventory[plot.crop]||0) + 1;
-    DB.coins += cfg.reward.coins;
-    DB.exp += cfg.reward.exp;
-    while (DB.exp >= EXP_PER_LEVEL) { DB.exp -= EXP_PER_LEVEL; DB.level++; }
-    plot.crop = null; plot.stage = 0; plot.plantTime = null;
-    saveData(DB);
-    toast(`收获${cfg.name}！+${cfg.reward.coins}💰 +${cfg.reward.exp}经验`);
-    renderFarm();
-  } else {
-    currentPlotIndex = i;
-    showPropModal();
-  }
-}
-
-function showPlantModal() {
-  const modal = document.createElement('div');
-  modal.className = 'modal-mask';
-  modal.id = 'plantModal';
-  modal.innerHTML = `
-    <div class="plant-modal" onclick="event.stopPropagation()">
-      <div class="modal-title">🌱 选择种子</div>
-      <div class="seed-options">
-        <div class="seed-option" onclick="doPlant('chinese')"><div class="seed-icon">📜</div><div class="seed-name">汉字萝卜</div><div class="seed-count">x${DB.seeds.chinese}</div></div>
-        <div class="seed-option" onclick="doPlant('math')"><div class="seed-icon">🔢</div><div class="seed-name">数字向日葵</div><div class="seed-count">x${DB.seeds.math}</div></div>
-        <div class="seed-option" onclick="doPlant('english')"><div class="seed-icon">🔤</div><div class="seed-name">ABC草莓</div><div class="seed-count">x${DB.seeds.english}</div></div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#E8F5E9">📚</div><div><div class="card-title">学习内容</div><div class="card-subtitle">点击进入各模块完成任务</div></div></div>
+      <div class="subject-grid">
+        ${Object.entries(subjects).map(([key, s]) => `
+          <div class="subject-item" onclick="render('${key}')">
+            <div class="subject-icon" style="background:${s.color}">${s.icon}</div>
+            <div class="subject-info"><div class="subject-name">${s.name}</div><div class="subject-tags">${s.items}</div></div>
+          </div>
+        `).join('')}
       </div>
-      <button class="btn-cancel" onclick="closeModal()">取消</button>
-    </div>`;
-  modal.onclick = closeModal;
-  document.body.appendChild(modal);
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#FFF3E0">⭐</div><div><div class="card-title">我的积分</div><div class="card-subtitle">完成任务获得积分，兑换奖励</div></div></div>
+      <div style="text-align:center;padding:10px;"><div style="font-size:42px;font-weight:700;color:var(--primary)">${data.points}</div><div style="color:var(--muted);font-size:14px">当前积分</div></div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
 }
 
-function doPlant(s) {
-  if (DB.seeds[s] <= 0) { toast('种子不够啦，去完成作业获得种子吧！'); return; }
-  const plot = DB.plots[currentPlotIndex];
-  if (plot.crop) { toast('这块地已经有作物啦'); return; }
-  DB.seeds[s]--;
-  plot.crop = s;
-  plot.stage = 0;
-  plot.plantTime = Date.now();
-  saveData(DB);
-  closeModal();
-  toast(`种下了${CROPS[s].name}种子~`);
-  renderFarm();
-}
-
-function showPropModal() {
-  const modal = document.createElement('div');
-  modal.className = 'modal-mask';
-  modal.id = 'propModal';
-  modal.innerHTML = `
-    <div class="prop-modal" onclick="event.stopPropagation()">
-      <div class="modal-title">💦 照顾作物</div>
-      <div class="prop-option" onclick="doWater()"><div class="prop-icon">💧</div><div><div class="prop-name">浇水</div><div class="prop-desc">加速50%生长</div></div></div>
-      <div class="prop-option" onclick="doRainbow()"><div class="prop-icon">🌈</div><div><div class="prop-name">彩虹水滴</div><div class="prop-desc">立刻进入下一阶段（剩${DB.props.rainbow_water}个）</div></div></div>
-      <button class="btn-cancel" onclick="closeModal()">关闭</button>
-    </div>`;
-  modal.onclick = closeModal;
-  document.body.appendChild(modal);
-}
-
-function doWater() {
-  const plot = DB.plots[currentPlotIndex];
-  if (!plot.crop) { closeModal(); return; }
-  plot.plantTime += 0.5 * 3600 * 1000; // 简化：加速半小时（对应0.5h阶段）
-  saveData(DB);
-  closeModal();
-  toast('浇水成功，作物长得更快啦~💦');
-  renderFarm();
-}
-
-function doRainbow() {
-  if (DB.props.rainbow_water <= 0) { toast('没有彩虹水滴啦，去商店购买'); return; }
-  const plot = DB.plots[currentPlotIndex];
-  if (!plot.crop) { closeModal(); return; }
-  const state = calcPlotState(plot);
-  if (state.ripe) { toast('已经成熟了'); closeModal(); return; }
-  const cfg = CROPS[plot.crop];
-  const nextStage = state.stage + 1;
-  if (nextStage < cfg.growHours.length) {
-    plot.plantTime = Date.now() - cfg.growHours[nextStage] * 3600 * 1000;
-  }
-  DB.props.rainbow_water--;
-  saveData(DB);
-  closeModal();
-  toast('🌈 彩虹水滴生效！');
-  renderFarm();
-}
-
-function closeModal() {
-  document.querySelectorAll('.modal-mask').forEach(m => m.remove());
-}
-
-// ===== 进入农场检查 =====
-let farmChecked = false;
-function checkFarmEnter() {
-  const undone = [];
-  if (!DB.homework.chinese) undone.push('语文');
-  if (!DB.homework.math) undone.push('数学');
-  if (!DB.homework.english) undone.push('英语');
-
-  if (undone.length > 0 && !farmChecked) {
-    farmChecked = true;
-    const warnMsg = `还有${undone.join('、')}作业没完成哦~\n小狗熊可能会来捣乱！`;
-
-    let bearMsg = '', thiefMsg = '';
-    // 熊
-    if (Math.random() < BEAR_CHANCE) {
-      const plots = DB.plots.filter(p => p.crop && !p.withered);
-      if (plots.length > 0) {
-        if (DB.props.scarecrow > 0) { DB.props.scarecrow--; bearMsg = '🌾 稻草人赶走了小狗熊！'; }
-        else {
-          const target = plots[Math.floor(Math.random()*plots.length)];
-          const state = calcPlotState(target);
-          if (state.stage > 0) {
-            const cfg = CROPS[target.crop];
-            target.plantTime = Date.now() - cfg.growHours[state.stage-1] * 3600 * 1000;
-          } else { target.withered = true; }
-          bearMsg = '🐻 小狗熊破坏了你的作物！';
-          showBearAnim();
-        }
-        saveData(DB);
-      }
-    }
-    // 小偷
-    if (Math.random() < THIEF_CHANCE) {
-      if (DB.props.guard_dog > 0) { DB.props.guard_dog--; thiefMsg = '🐕 看门狗赶走了小偷！'; }
-      else {
-        const stolen = Math.floor(Math.random()*(THIEF_AMOUNT[1]-THIEF_AMOUNT[0]+1))+THIEF_AMOUNT[0];
-        const actual = Math.min(stolen, DB.coins);
-        DB.coins -= actual;
-        thiefMsg = `🦊 NPC小偷偷走了${actual}金币！`;
-        showThiefAnim();
-      }
-      saveData(DB);
-    }
-
-    showWarnModal(warnMsg, bearMsg, thiefMsg);
-  }
-}
-
-function showBearAnim() {
-  const div = document.createElement('div');
-  div.className = 'bear-anim';
-  div.innerHTML = '<div class="bear-emoji">🐻</div>';
-  document.body.appendChild(div);
-  setTimeout(() => div.remove(), 3000);
-}
-function showThiefAnim() {
-  const div = document.createElement('div');
-  div.className = 'thief-anim';
-  div.innerHTML = '<div class="thief-emoji">🦊</div>';
-  document.body.appendChild(div);
-  setTimeout(() => div.remove(), 3000);
-}
-
-function showWarnModal(warn, bear, thief) {
-  const modal = document.createElement('div');
-  modal.className = 'modal-mask';
-  modal.innerHTML = `
-    <div class="warn-modal" onclick="event.stopPropagation()">
-      <div class="warn-emoji">⚠️</div>
-      <div class="warn-text">${warn}</div>
-      ${bear ? `<div class="punish-msg">${bear}</div>` : ''}
-      ${thief ? `<div class="punish-msg">${thief}</div>` : ''}
-      <div class="warn-actions">
-        <button class="btn-primary" onclick="closeModal();goPageFromModal('home')">去写作业</button>
-        <button class="btn-cancel" onclick="closeModal()">先逛逛农场</button>
+function renderTaskList(main, title, icon, bg, subjectKey) {
+  const list = data.tasks[subjectKey];
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:${bg}">${icon}</div><div><div class="card-title">今日任务</div><div class="card-subtitle">完成打卡获得积分</div></div></div>
+      <div class="task-list">
+        ${list.map((t, i) => `
+          <div class="task-row ${t.done ? 'done' : ''}" onclick="toggleTask('${subjectKey}', ${i})">
+            <div class="task-check">✓</div>
+            <div class="task-emoji">${t.emoji}</div>
+            <div class="task-name">${t.name}</div>
+            <div class="task-reward">+${t.reward}</div>
+          </div>
+        `).join('')}
       </div>
-    </div>`;
-  modal.onclick = closeModal;
-  document.body.appendChild(modal);
+    </div>
+  `;
 }
 
-function goPageFromModal(page) {
-  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-  document.getElementById('page-' + page).style.display = 'block';
-  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-item')[page === 'home' ? 0 : 1].classList.add('active');
-  if (page === 'home') renderHome();
-}
-
-// ===== 商店 =====
-function renderShop() {
-  document.getElementById('shopCoins').textContent = DB.coins;
-  const list = document.getElementById('shopList');
-  list.innerHTML = '';
-  SHOP_ITEMS.forEach(item => {
-    const owned = item.type === 'decoration' && DB.decorations.includes(item.id);
-    const div = document.createElement('div');
-    div.className = 'shop-item';
-    div.innerHTML = `
-      <div>
-        <div class="item-name">${item.name}</div>
-        <div class="item-desc">${item.desc}</div>
-        <div class="item-price">💰 ${item.price}</div>
+function renderChinese(main) {
+  renderTaskList(main, '语文', '📖', '#E8F5E9', 'chinese');
+  const poem = poems[new Date().getDate() % poems.length];
+  main.innerHTML += `
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#E8F5E9">📜</div><div><div class="card-title">今日古诗</div><div class="card-subtitle">每天一首，积累背诵</div></div></div>
+      <div class="poem-card">
+        <div class="poem-title">${poem.title}</div>
+        <div class="poem-author">${poem.author}</div>
+        <div class="poem-content">${poem.content.map(l => `<div>${l}</div>`).join('')}</div>
       </div>
-      <div>${owned ? '<span class="owned-badge">已拥有</span>' : `<button class="btn-primary btn-sm" onclick="buyItem('${item.id}')">购买</button>`}</div>`;
-    list.appendChild(div);
-  });
+    </div>
+    <div class="bottom-pad"></div>
+  `;
 }
 
-function buyItem(id) {
-  const item = SHOP_ITEMS.find(i => i.id === id);
-  if (DB.coins < item.price) { toast('金币不够啦~'); return; }
-  if (confirm(`花${item.price}金币购买「${item.name}」？`)) {
-    DB.coins -= item.price;
-    if (item.type === 'prop') DB.props[item.id] = (DB.props[item.id]||0) + 1;
-    else if (!DB.decorations.includes(item.id)) DB.decorations.push(item.id);
-    saveData(DB);
-    showModal('success', '🎉', `购买成功！获得了 ${item.name}`);
-    renderShop();
+function renderMath(main) {
+  renderTaskList(main, '数学', '🔢', '#E3F2FD', 'math');
+  main.innerHTML += `
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#E3F2FD">➕</div><div><div class="card-title">100以内计算题</div><div class="card-subtitle">输入答案，点击检查</div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:14px;color:var(--muted)">答对一题 +2 积分</div>
+        <button class="btn-outline" onclick="generateMath()">换一批</button>
+      </div>
+      <div id="mathQuestions"></div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+  generateMath();
+}
+
+let currentMath = [];
+function generateMath() {
+  currentMath = [];
+  for (let i = 0; i < 6; i++) {
+    const isAdd = Math.random() > 0.5;
+    let a = Math.floor(Math.random() * 90) + 10;
+    let b = Math.floor(Math.random() * 90) + 10;
+    if (!isAdd && a < b) [a, b] = [b, a];
+    const ans = isAdd ? a + b : a - b;
+    currentMath.push({ q: `${a} ${isAdd ? '+' : '-'} ${b} = `, ans, id: i });
+  }
+  const container = document.getElementById('mathQuestions');
+  if (!container) return;
+  container.innerHTML = currentMath.map((item, idx) => `
+    <div class="math-question">
+      <span style="font-size:17px;font-weight:600">${idx + 1}. ${item.q}</span>
+      <input type="number" id="math-${idx}" placeholder="?" onkeydown="if(event.key==='Enter')checkMath(${idx})">
+      <button class="check-btn" onclick="checkMath(${idx})">检查</button>
+    </div>
+  `).join('');
+}
+function checkMath(idx) {
+  const input = document.getElementById('math-' + idx);
+  if (!input) return;
+  const val = parseInt(input.value);
+  const correct = val === currentMath[idx].ans;
+  input.className = correct ? 'correct' : 'wrong';
+  if (correct) {
+    data.points += 2;
+    saveData();
+    toast('答对啦！+2积分');
+    setTimeout(() => { if (currentPage === 'math') render('math'); }, 800);
   }
 }
 
-// ===== 记录 =====
-function renderRecord() {
-  const today = document.getElementById('todayRecord');
-  today.innerHTML = `
-    <div class="record-cell">${DB.homework.chinese?'✅':'⬜'}<span style="font-size:14px">📖</span></div>
-    <div class="record-cell">${DB.homework.math?'✅':'⬜'}<span style="font-size:14px">🔢</span></div>
-    <div class="record-cell">${DB.homework.english?'✅':'⬜'}<span style="font-size:14px">🔤</span></div>`;
-  const hist = document.getElementById('historyList');
-  if (DB.records.length === 0) {
-    hist.innerHTML = '<div class="empty-box"><div class="empty-icon">📭</div><div class="empty-text">还没有历史记录</div><div class="empty-sub">明天就能看到啦</div></div>';
+function renderEnglish(main) {
+  renderTaskList(main, '英语', '🔤', '#FFF3E0', 'english');
+  main.innerHTML += `
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#FFF3E0">🍎</div><div><div class="card-title">单词学习</div><div class="card-subtitle">点击卡片可朗读</div></div></div>
+      <div class="word-cats">
+        <span class="math-tag active" onclick="showWords('fruit', this)">🍎 水果</span>
+        <span class="math-tag" onclick="showWords('animal', this)">🐶 动物</span>
+        <span class="math-tag" onclick="showWords('daily', this)">☀️ 日常</span>
+      </div>
+      <div id="wordArea"></div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+  showWords('fruit', document.querySelector('.math-tag'));
+}
+
+function showWords(cat, el) {
+  document.querySelectorAll('.word-cats .math-tag').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const area = document.getElementById('wordArea');
+  if (!area) return;
+  area.innerHTML = words[cat].map(w => `
+    <div class="word-card" onclick="speak('${w.en}')">
+      <div class="word-emoji">${w.emoji}</div>
+      <div class="word-en">${w.en}</div>
+      <div class="word-cn">${w.cn}</div>
+      <div class="word-sentence">${w.sentence}</div>
+    </div>
+  `).join('');
+}
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    window.speechSynthesis.speak(u);
   } else {
-    hist.innerHTML = DB.records.map(r => `
-      <div style="background:#fff;border-radius:12px;margin:8px 16px;padding:14px">
-        <div class="record-date">${r.date}</div>
-        <div class="record-row">
-          <div class="record-cell">${r.chinese?'✅':'⬜'}<span style="font-size:14px">📖</span></div>
-          <div class="record-cell">${r.math?'✅':'⬜'}<span style="font-size:14px">🔢</span></div>
-          <div class="record-cell">${r.english?'✅':'⬜'}<span style="font-size:14px">🔤</span></div>
+    toast('您的设备不支持朗读');
+  }
+}
+
+function renderSport(main) {
+  renderTaskList(main, '运动', '⚽', '#FCE4EC', 'sport');
+  main.innerHTML += `
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#FCE4EC">🤸</div><div><div class="card-title">跳绳计时器</div><div class="card-subtitle">完成目标获得积分</div></div></div>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">20:00</div>
+        <div class="timer-btns">
+          <button class="timer-btn start" onclick="startTimer(20)">开始</button>
+          <button class="timer-btn stop" onclick="stopTimer()">停止</button>
         </div>
-      </div>`).join('');
+      </div>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay2">30:00</div>
+        <div class="timer-btns">
+          <button class="timer-btn start" onclick="startTimer(30, 'timerDisplay2')">开始</button>
+          <button class="timer-btn stop" onclick="stopTimer()">停止</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+}
+
+let timerSeconds = 0, timerEl = null;
+function startTimer(min, elId = 'timerDisplay') {
+  stopTimer();
+  timerEl = document.getElementById(elId);
+  timerSeconds = min * 60;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimer();
+    if (timerSeconds <= 0) {
+      stopTimer();
+      data.points += 10;
+      saveData();
+      toast('运动完成！+10积分');
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+}
+function updateTimer() {
+  if (!timerEl) return;
+  const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const s = (timerSeconds % 60).toString().padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+}
+
+function renderGames(main) {
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#F3E5F5">🎮</div><div><div class="card-title">益智游戏</div><div class="card-subtitle">完成任务后来玩一局吧</div></div></div>
+      <div class="game-grid">
+        <div class="game-card" onclick="render('memory')"><div class="game-icon">🧠</div><div class="game-name">记忆翻牌</div><div class="game-desc">锻炼记忆力</div></div>
+        <div class="game-card" onclick="render('sudoku')"><div class="game-icon">🔢</div><div class="game-name">数独入门</div><div class="game-desc">四宫格数独</div></div>
+        <div class="game-card" onclick="render('t2048')"><div class="game-icon">🎯</div><div class="game-name">2048</div><div class="game-desc">数字合成</div></div>
+        <div class="game-card" onclick="render('quiz')"><div class="game-icon">❓</div><div class="game-name">知识问答</div><div class="game-desc">百科小问题</div></div>
+      </div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+}
+
+function renderMemory(main) {
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#F3E5F5">🧠</div><div><div class="card-title">记忆翻牌</div><div class="card-subtitle">找到所有相同图案</div></div></div>
+      <div class="game-board">
+        <div class="memory-grid" id="memoryGrid"></div>
+        <button class="btn-outline" onclick="initMemory()" style="margin-top:12px">重新开始</button>
+      </div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+  initMemory();
+}
+
+let memoryCards = [], flipped = [], matched = 0;
+function initMemory() {
+  const icons = ['🍎','🍎','🐶','🐶','🚗','🚗','⭐','🌈','🎈','🎈','🍦','🍦'];
+  memoryCards = icons.sort(() => Math.random() - 0.5).map((icon, i) => ({ icon, id: i, flipped: false, matched: false }));
+  flipped = []; matched = 0;
+  renderMemoryGrid();
+}
+function renderMemoryGrid() {
+  const grid = document.getElementById('memoryGrid');
+  if (!grid) return;
+  grid.innerHTML = memoryCards.map(c => `
+    <div class="memory-card ${c.flipped || c.matched ? 'flipped' : ''} ${c.matched ? 'matched' : ''}" onclick="flipCard(${c.id})">
+      ${c.flipped || c.matched ? c.icon : '?'}
+    </div>
+  `).join('');
+}
+function flipCard(id) {
+  const c = memoryCards.find(x => x.id === id);
+  if (!c || c.flipped || c.matched || flipped.length >= 2) return;
+  c.flipped = true;
+  flipped.push(c);
+  renderMemoryGrid();
+  if (flipped.length === 2) {
+    setTimeout(() => {
+      if (flipped[0].icon === flipped[1].icon) {
+        flipped.forEach(x => { x.matched = true; x.flipped = false; });
+        matched += 2;
+        if (matched === memoryCards.length) {
+          data.points += 20;
+          data.gameWon = true;
+          saveData();
+          toast('🎉 全部翻对！+20积分');
+        }
+      } else {
+        flipped.forEach(x => x.flipped = false);
+      }
+      flipped = [];
+      renderMemoryGrid();
+    }, 600);
   }
 }
 
-// ===== 个人 =====
-function renderMine() {
-  const levelTitle = LEVEL_TITLES[Math.min(DB.level, LEVEL_TITLES.length-1)];
-  document.getElementById('mLevelTitle').textContent = levelTitle;
-  document.getElementById('mLevel').textContent = DB.level;
-  document.getElementById('mExpFill').style.width = Math.min(100, DB.exp/EXP_PER_LEVEL*100) + '%';
-  document.getElementById('mCoins').textContent = DB.coins;
-  document.getElementById('mSun').textContent = DB.sunshine;
+function renderSudoku(main) {
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#F3E5F5">🔢</div><div><div class="card-title">四宫格数独</div><div class="card-subtitle">每行每列数字1-4不重复</div></div></div>
+      <div id="sudokuBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:260px;margin:16px auto;background:#BBADA0;padding:6px;border-radius:8px;"></div>
+      <div style="text-align:center"><button class="btn-outline" onclick="initSudoku()">换一题</button></div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+  initSudoku();
+}
 
-  let frame = '';
-  if (DB.decorations.includes('avatar_crown')) frame = '👑';
-  else if (DB.decorations.includes('avatar_rabbit')) frame = '🐰';
-  document.getElementById('mAvatarFrame').textContent = frame;
-
-  const certList = document.getElementById('certList');
-  if (DB.decorations.includes('cert_gardener')) {
-    certList.innerHTML = `<div class="cert-card"><div class="cert-emoji">🏆</div><div class="cert-name">优秀小园丁奖状</div><div class="cert-desc">完成了全部暑假作业并照顾农场</div><button class="btn-primary btn-sm" onclick="toast('请截屏保存奖状~')">截屏保存</button></div>`;
-  } else {
-    certList.innerHTML = '<div class="empty-box"><div class="empty-icon">🏅</div><div class="empty-text">还没有奖状~</div><div class="empty-sub">去商店购买虚拟奖状吧</div></div>';
+let sudokuSolution = [];
+function initSudoku() {
+  const base = [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]];
+  sudokuSolution = base.map(r => [...r]);
+  const boardEl = document.getElementById('sudokuBoard');
+  if (!boardEl) return;
+  boardEl.innerHTML = '';
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const isFixed = Math.random() > 0.5;
+      const div = document.createElement('div');
+      div.style.cssText = 'aspect-ratio:1;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#776E65;';
+      if (isFixed) {
+        div.textContent = base[r][c];
+        div.style.background = '#EEE';
+      } else {
+        const input = document.createElement('input');
+        input.type = 'number'; input.min = 1; input.max = 4;
+        input.style.cssText = 'width:100%;height:100%;border:none;text-align:center;font-size:20px;font-weight:700;background:transparent;';
+        input.onchange = () => checkSudoku(r, c, input);
+        div.appendChild(input);
+      }
+      boardEl.appendChild(div);
+    }
   }
-
-  const decoList = document.getElementById('decoList');
-  const decos = SHOP_ITEMS.filter(i => i.type === 'decoration' && DB.decorations.includes(i.id));
-  if (decos.length === 0) {
-    decoList.innerHTML = '<div class="empty-box"><div class="empty-icon">🖼️</div><div class="empty-text">还没有装饰品~</div><div class="empty-sub">去商店购买头像框和背景吧</div></div>';
+}
+function checkSudoku(r, c, input) {
+  const val = parseInt(input.value);
+  if (val === sudokuSolution[r][c]) {
+    input.style.color = '#4CAF50';
+    input.disabled = true;
+    data.points += 5;
+    saveData();
+    toast('正确！+5积分');
   } else {
-    decoList.innerHTML = decos.map(d => `<div class="deco-item"><div class="deco-name">${d.name}</div><div class="deco-desc">${d.desc}</div></div>`).join('');
+    input.style.color = '#F44336';
   }
+}
+
+function render2048(main) {
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#F3E5F5">🎯</div><div><div class="card-title">2048</div><div class="card-subtitle">使用方向键或按钮移动方块</div></div></div>
+      <div class="board2048" id="board2048"></div>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="btn-outline" onclick="init2048()">重新开始</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,60px);gap:8px;justify-content:center;margin-top:14px;">
+        <div></div><button class="btn-outline" onclick="move2048('up')">⬆️</button><div></div>
+        <button class="btn-outline" onclick="move2048('left')">⬅️</button><button class="btn-outline" onclick="move2048('down')">⬇️</button><button class="btn-outline" onclick="move2048('right')">➡️</button>
+      </div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+  init2048();
+}
+
+let board2048 = [];
+function init2048() {
+  board2048 = Array.from({length: 4}, () => Array(4).fill(0));
+  addTile(); addTile();
+  render2048Board();
+}
+function addTile() {
+  const empty = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!board2048[r][c]) empty.push([r, c]);
+  if (empty.length) {
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    board2048[r][c] = Math.random() > 0.9 ? 4 : 2;
+  }
+}
+function render2048Board() {
+  const b = document.getElementById('board2048');
+  if (!b) return;
+  const colors = { 0:'#CDC1B4', 2:'#EEE4DA', 4:'#EDE0C8', 8:'#F2B179', 16:'#F59563', 32:'#F67C5F', 64:'#F65E3B', 128:'#EDCF72' };
+  b.innerHTML = board2048.flat().map(n => `
+    <div class="cell2048" style="background:${colors[n] || '#EDC22E'};color:${n > 4 ? '#fff' : '#776E65'}">${n || ''}</div>
+  `).join('');
+}
+function move2048(dir) {
+  const rotate = (b, n) => {
+    let a = b.map(r => [...r]);
+    for (let i = 0; i < n; i++) a = a[0].map((_, j) => a.map(r => r[j]).reverse());
+    return a;
+  };
+  const rot = { left: 0, down: 1, right: 2, up: 3 }[dir];
+  let b = rotate(board2048, rot);
+  let moved = false;
+  for (let r = 0; r < 4; r++) {
+    const row = b[r].filter(x => x);
+    for (let i = 0; i < row.length - 1; i++) {
+      if (row[i] === row[i + 1]) { row[i] *= 2; row[i + 1] = 0; data.points += Math.log2(row[i]); }
+    }
+    const newRow = row.filter(x => x);
+    while (newRow.length < 4) newRow.push(0);
+    if (newRow.join(',') !== b[r].join(',')) moved = true;
+    b[r] = newRow;
+  }
+  board2048 = rotate(b, 4 - rot);
+  if (moved) { addTile(); render2048Board(); saveData(); }
+}
+
+function renderQuiz(main) {
+  const q = facts[Math.floor(Math.random() * facts.length)];
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#F3E5F5">❓</div><div><div class="card-title">知识问答</div><div class="card-subtitle">每天学习一个小知识</div></div></div>
+      <div class="fact-card"><div class="fact-title">${q.title}</div><div class="fact-content">${q.content}</div></div>
+      <div style="text-align:center"><button class="btn-outline" onclick="render('quiz')">换一题</button></div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+}
+
+function renderChores(main) {
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#E0F2F1">🧹</div><div><div class="card-title">今日家务</div><div class="card-subtitle">做力所能及的家务赚积分</div></div></div>
+      <div class="chore-list">
+        ${data.chores.map((c, i) => `
+          <div class="chore-item ${c.done ? 'done' : ''}">
+            <div class="chore-icon">${c.emoji}</div>
+            <div class="chore-name">${c.name}</div>
+            <button class="chore-btn" onclick="toggleChore(${i})">${c.done ? '已完成' : '+ ' + c.reward}</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+}
+
+function renderScience(main) {
+  const fact = facts[new Date().getDate() % facts.length];
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#E1F5FE">🔬</div><div><div class="card-title">科普小知识</div><div class="card-subtitle">每天涨一点见识</div></div></div>
+      <div class="fact-card"><div class="fact-title">${fact.title}</div><div class="fact-content">${fact.content}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#E1F5FE">🌍</div><div><div class="card-title">更多知识</div><div class="card-subtitle">点击继续探索</div></div></div>
+      ${facts.map(f => `
+        <div class="fact-card" style="cursor:pointer" onclick="toast('${f.title.replace(/'/g, "\\'")}：${f.content.replace(/'/g, "\\'").slice(0, 30)}...')">
+          <div class="fact-title">${f.title}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+}
+
+function renderRewards(main) {
+  main.innerHTML = `
+    <div class="date-header">📅 ${todayStr()}</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#FFF8E1">⭐</div><div><div class="card-title">我的积分</div><div class="card-subtitle">当前可用积分</div></div></div>
+      <div style="text-align:center;padding:10px;"><div style="font-size:42px;font-weight:700;color:var(--primary)">${data.points}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:#FFF8E1">🏆</div><div><div class="card-title">我的奖章</div><div class="card-subtitle">完成成就解锁</div></div></div>
+      <div class="badge-grid">
+        ${badges.map(b => `
+          <div class="badge-item ${data.earnedBadges.includes(b.id) ? 'earned' : ''}">
+            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-name">${b.name}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="bottom-pad"></div>
+  `;
+  checkBadges();
+}
+
+// ===== 交互 =====
+function toggleTask(subject, idx) {
+  const t = data.tasks[subject][idx];
+  t.done = !t.done;
+  data.points += t.done ? t.reward : -t.reward;
+  saveData();
+  render(currentPage);
+  checkBadges();
+}
+
+function toggleChore(idx) {
+  const c = data.chores[idx];
+  c.done = !c.done;
+  data.points += c.done ? c.reward : -c.reward;
+  saveData();
+  render(currentPage);
+  checkBadges();
+}
+
+function checkBadges() {
+  const allTasks = Object.values(data.tasks).flat();
+  const allDone = allTasks.every(t => t.done);
+  if (allDone && !data.earnedBadges.includes('all')) data.earnedBadges.push('all');
+  if (data.gameWon && !data.earnedBadges.includes('master')) data.earnedBadges.push('master');
+  const sportDone = data.tasks.sport.filter(t => t.done).length;
+  if (sportDone >= 7 && !data.earnedBadges.includes('sport')) data.earnedBadges.push('sport');
+  const choreDone = data.chores.filter(c => c.done).length;
+  if (choreDone >= 10 && !data.earnedBadges.includes('helper')) data.earnedBadges.push('helper');
+  saveData();
 }
 
 // ===== 工具 =====
 function toast(msg) {
   const t = document.createElement('div');
-  t.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#5A4A6A;color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;z-index:200;opacity:0;transition:.3s';
+  t.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#2E7D32;color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;z-index:200;opacity:0;transition:.3s';
+  t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity = '1'; }, 10);
+  setTimeout(() => t.style.opacity = '1', 10);
   setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2200);
 }
 
-function showModal(type, emoji, msg) {
-  const modal = document.createElement('div');
-  modal.className = 'modal-mask';
-  modal.innerHTML = `
-    <div class="${type}-modal" onclick="event.stopPropagation()" style="padding:24px;text-align:center;background:#fff;border-radius:16px;animation:popIn .3s ease">
-      <div class="reward-emoji">${emoji}</div>
-      <div class="reward-text">${msg}</div>
-      <button class="btn-primary" onclick="closeModal()">好耶！</button>
-    </div>`;
-  modal.onclick = closeModal;
-  document.body.appendChild(modal);
+// 导航事件
+function setupNav() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => render(item.dataset.page));
+  });
 }
 
-// 初始化
-checkDailyReset();
-renderHome();
-
-// 农场tab点击时检查
-document.querySelectorAll('.tab-item')[1].addEventListener('click', function() {
-  setTimeout(checkFarmEnter, 100);
+// 键盘控制2048
+document.addEventListener('keydown', e => {
+  if (currentPage === 't2048') {
+    const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
+  }
 });
 
-// 定时刷新农场作物状态
-setInterval(() => {
-  if (document.getElementById('page-farm').style.display !== 'none') renderFarm();
-}, 5000);
+// 页面映射（games子页也走render）
+const originalRender = render;
+render = function(page) {
+  if (['memory','sudoku','t2048','quiz'].includes(page)) {
+    currentPage = page;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector('.nav-item[data-page="games"]').classList.add('active');
+    const main = document.getElementById('mainArea');
+    main.innerHTML = '';
+    if (page === 'memory') renderMemory(main);
+    else if (page === 'sudoku') renderSudoku(main);
+    else if (page === 't2048') render2048(main);
+    else if (page === 'quiz') renderQuiz(main);
+  } else {
+    originalRender(page);
+  }
+};
+
+setupNav();
+render('home');
 </script>
 </body>
 </html>
