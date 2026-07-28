@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>暑假学习农场 - 在线预览版</title>
+<style>
+:root {
+  --pink: #FFB6C1; --pink-light: #FFE4E9;
+  --green: #A8E6CF; --green-light: #E0FFF0;
+  --yellow: #FFE5A0; --blue: #B5D5F5;
+  --text: #5A4A6A; --muted: #9B8CA8;
+  --card: #FFFFFF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(180deg, #FFF5F0 0%, #F0F7FF 100%);
+  color: var(--text); font-size: 16px;
+  max-width: 450px; margin: 0 auto; min-height: 100vh;
+  position: relative; padding-bottom: 70px;
+}
+
+/* 顶栏 */
+.top-bar { padding: 12px 16px; }
+.resource-bar {
+  display: flex; justify-content: space-around;
+  background: #fff; border-radius: 50px; padding: 10px;
+  box-shadow: 0 2px 12px rgba(180,160,180,.12);
+}
+.resource-item { font-size: 15px; font-weight: 600; }
+.props-bar { display: flex; gap: 6px; margin-top: 8px; justify-content: center; }
+.prop-tag {
+  background: #fff; padding: 4px 10px; border-radius: 50px;
+  font-size: 13px; box-shadow: 0 1px 4px rgba(180,160,180,.1);
+}
+.prop-tag.shop { background: var(--pink-light); color: #FF6B9D; font-weight: 600; }
+
+/* 等级卡 */
+.level-card {
+  background: linear-gradient(135deg, var(--pink-light), var(--green-light));
+  border-radius: 16px; margin: 8px 16px; padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 4px 16px rgba(180,160,180,.15);
+}
+.avatar-circle {
+  width: 60px; height: 60px; border-radius: 50%; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; position: relative; flex-shrink: 0;
+}
+.avatar-frame { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 22px; }
+.level-info { flex: 1; }
+.level-name { font-size: 18px; font-weight: 700; }
+.level-num { font-size: 13px; color: var(--muted); }
+.exp-bar { height: 8px; background: #fff; border-radius: 5px; overflow: hidden; margin-top: 6px; }
+.exp-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--green)); border-radius: 5px; transition: width .5s; }
+.exp-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* 标题 */
+.section-title { font-size: 20px; font-weight: 700; margin: 16px 16px 8px; display: flex; align-items: center; gap: 6px; }
+
+/* 作业卡 */
+.task-card {
+  background: #fff; border-radius: 16px; margin: 8px 16px; padding: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(180,160,180,.1); border: 2px solid transparent;
+  transition: all .3s;
+}
+.task-card.done { border-color: var(--green); background: #F0FFF5; }
+.task-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+.task-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.task-icon.pink { background: var(--pink-light); }
+.task-icon.blue { background: #E0EBFF; }
+.task-icon.green { background: var(--green-light); }
+.task-name { font-size: 18px; font-weight: 700; }
+.task-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.task-items { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.task-item-tag { font-size: 10px; background: #F5F0F5; color: var(--muted); padding: 2px 8px; border-radius: 50px; }
+.task-right { flex-shrink: 0; }
+.btn-primary {
+  background: linear-gradient(90deg, var(--pink), #FF9DAC); color: #fff;
+  border: none; border-radius: 50px; padding: 10px 20px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.btn-sm { padding: 8px 16px !important; font-size: 14px !important; }
+.done-badge { font-size: 14px; font-weight: 600; color: #4CAF50; padding: 8px 12px; cursor: pointer; }
+
+/* 全完成 */
+.all-done-card {
+  background: linear-gradient(135deg, #FFF5F0, var(--pink-light));
+  border-radius: 16px; margin: 16px; padding: 20px; text-align: center;
+  box-shadow: 0 4px 20px rgba(255,182,193,.3);
+}
+.all-done-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .8s ease infinite alternate; }
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.all-done-text { font-size: 20px; font-weight: 700; }
+.all-done-sub { font-size: 14px; color: var(--muted); margin: 6px 0 12px; }
+.btn-recovery {
+  background: #fff; color: #FF9DAC; border: 2px solid var(--pink);
+  border-radius: 50px; padding: 10px 20px; font-size: 15px; margin-top: 8px; cursor: pointer;
+}
+
+/* 农场地块 */
+.plots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 16px; }
+.plot {
+  aspect-ratio: 1; border-radius: 12px;
+  background: linear-gradient(135deg, #F4E4C1, #E8D5A8);
+  border: 3px solid #D4B880; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; cursor: pointer;
+  position: relative; transition: transform .15s;
+}
+.plot:active { transform: scale(.95); }
+.plot.withered { background: linear-gradient(135deg, #D4B896, #C0A070); }
+.crop-icon { font-size: 32px; }
+.crop-icon.ripe { animation: shake .5s ease infinite alternate; }
+@keyframes shake { from { transform: rotate(-5deg) scale(1); } to { transform: rotate(5deg) scale(1.1); } }
+.crop-name { font-size: 10px; color: #6A4A2A; margin-top: 2px; }
+.crop-stage { font-size: 9px; color: #8A6A4A; }
+.empty-icon { font-size: 28px; opacity: .5; }
+.empty-text { font-size: 10px; color: #8A6A4A; margin-top: 2px; }
+
+/* 动画层 */
+.bear-anim { position: fixed; top: 30%; left: 0; z-index: 90; animation: walk 3s ease forwards; pointer-events: none; }
+.bear-emoji { font-size: 60px; animation: shake2 .3s ease infinite; }
+@keyframes walk { 0% { left: -20%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 110%; opacity: 0; } }
+@keyframes shake2 { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.thief-anim { position: fixed; top: 25%; right: 0; z-index: 90; animation: run 3s ease forwards; pointer-events: none; }
+.thief-emoji { font-size: 50px; }
+@keyframes run { 0% { right: -20%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { right: 110%; opacity: 0; } }
+
+/* 弹窗 */
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.plant-modal, .prop-modal, .warn-modal, .success-modal, .reward-modal {
+  background: #fff; border-radius: 16px; width: 85%; padding: 20px; text-align: center;
+  animation: popIn .3s ease;
+}
+@keyframes popIn { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.seed-options { display: flex; justify-content: space-around; margin-bottom: 12px; }
+.seed-option {
+  display: flex; flex-direction: column; align-items: center; padding: 10px;
+  border-radius: 10px; background: #F8F0F5; width: 30%; cursor: pointer;
+}
+.seed-option:active { background: var(--pink-light); }
+.seed-icon { font-size: 28px; }
+.seed-name { font-size: 12px; margin-top: 4px; text-align: center; }
+.seed-count { font-size: 11px; color: var(--muted); }
+.prop-option {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  border-radius: 10px; background: #F0F7FF; margin-bottom: 8px; cursor: pointer;
+}
+.prop-option:active { background: #E0EBFF; }
+.prop-icon { font-size: 28px; }
+.prop-name { font-size: 16px; font-weight: 600; }
+.prop-desc { font-size: 12px; color: var(--muted); }
+.btn-cancel { background: #F5F0F5; color: var(--muted); border: none; border-radius: 50px; padding: 10px 20px; font-size: 15px; margin-top: 8px; cursor: pointer; }
+.warn-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .5s ease infinite alternate; }
+.warn-text { font-size: 16px; font-weight: 600; white-space: pre-line; margin-bottom: 8px; }
+.punish-msg { font-size: 14px; color: #FF6B6B; margin: 4px 0; background: #FFF0F0; padding: 6px; border-radius: 8px; }
+.warn-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.reward-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .6s ease infinite alternate; }
+.reward-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; white-space: pre-line; }
+.success-emoji { font-size: 40px; margin-bottom: 8px; animation: bounce .6s ease infinite alternate; }
+.success-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+
+/* 商店 */
+.shop-item {
+  background: #fff; border-radius: 12px; padding: 14px; margin: 0 16px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(180,160,180,.1);
+}
+.item-name { font-size: 17px; font-weight: 700; }
+.item-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.item-price { font-size: 16px; color: var(--pink); font-weight: 600; margin-top: 4px; }
+.owned-badge { background: #F0FFF5; color: #4CAF50; padding: 8px 12px; border-radius: 50px; font-size: 14px; font-weight: 600; }
+
+/* 记录 */
+.record-row { display: flex; justify-content: space-around; }
+.record-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; }
+.record-date { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.empty-box { background: #fff; border-radius: 12px; margin: 0 16px 16px; padding: 24px; text-align: center; }
+.empty-icon { font-size: 40px; }
+.empty-text { font-size: 16px; color: var(--muted); margin-top: 8px; }
+.empty-sub { font-size: 13px; color: #B0A8B9; margin-top: 4px; }
+
+/* 个人 */
+.cert-card {
+  background: linear-gradient(135deg, #FFF5E0, #FFE5A0);
+  border: 2px solid #FFD8A8; border-radius: 12px; margin: 0 16px 8px;
+  padding: 16px; text-align: center;
+}
+.cert-emoji { font-size: 40px; }
+.cert-name { font-size: 18px; font-weight: 700; margin-top: 4px; }
+.cert-desc { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+.deco-item { background: #fff; border-radius: 10px; padding: 12px; margin: 0 16px 6px; }
+.deco-name { font-size: 16px; font-weight: 600; }
+.deco-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* 底部导航 */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: 450px; margin: 0 auto;
+  background: #fff; display: flex; border-top: 1px solid #f0f0f0;
+  padding: 6px 0; z-index: 50;
+}
+.tab-item {
+  flex: 1; text-align: center; font-size: 11px; color: #B0A8B9;
+  cursor: pointer; padding: 6px 0; transition: color .2s;
+}
+.tab-item.active { color: #FF6B9D; }
+.tab-icon { font-size: 20px; display: block; }
+</style>
+</head>
+<body>
+
+<!-- 作业页 -->
+<div id="page-home" class="page">
+  <div class="top-bar">
+    <div class="resource-bar">
+      <span class="resource-item">💰 <span id="coins">0</span></span>
+      <span class="resource-item">☀️ <span id="sunshine">0</span></span>
+      <span class="resource-item">📜<span id="seedC">0</span> 🔢<span id="seedM">0</span> 🔤<span id="seedE">0</span></span>
+    </div>
+  </div>
+
+  <div class="level-card">
+    <div class="avatar-circle">
+      <span>🐰</span>
+      <span class="avatar-frame" id="avatarFrame"></span>
+    </div>
+    <div class="level-info">
+      <div class="level-name" id="levelTitle">农场萌新</div>
+      <div class="level-num">Lv.<span id="level">0</span></div>
+      <div class="exp-bar"><div class="exp-fill" id="expFill" style="width:0%"></div></div>
+      <div class="exp-text">今日作业进度 <span id="progress">0</span>%</div>
+    </div>
+  </div>
+
+  <div class="section-title">📋 今日作业</div>
+
+  <div class="task-card" id="card-chinese">
+    <div class="task-left">
+      <div class="task-icon pink">📖</div>
+      <div>
+        <div class="task-name">语文</div>
+        <div class="task-desc">背诵古诗+生字默写</div>
+        <div class="task-items"><span class="task-item-tag">山行</span><span class="task-item-tag">赠刘景文</span><span class="task-item-tag">夜书所见</span></div>
+      </div>
+    </div>
+    <div class="task-right" id="btn-chinese"></div>
+  </div>
+
+  <div class="task-card" id="card-math">
+    <div class="task-left">
+      <div class="task-icon blue">🔢</div>
+      <div>
+        <div class="task-name">数学</div>
+        <div class="task-desc">口算20题+应用题2道</div>
+        <div class="task-items"><span class="task-item-tag">口算练习</span><span class="task-item-tag">竖式计算</span><span class="task-item-tag">应用题</span></div>
+      </div>
+    </div>
+    <div class="task-right" id="btn-math"></div>
+  </div>
+
+  <div class="task-card" id="card-english">
+    <div class="task-left">
+      <div class="task-icon green">🔤</div>
+      <div>
+        <div class="task-name">英语</div>
+        <div class="task-desc">单词听写+课文朗读</div>
+        <div class="task-items"><span class="task-item-tag">Unit1单词</span><span class="task-item-tag">课文跟读</span><span class="task-item-tag">英文儿歌</span></div>
+      </div>
+    </div>
+    <div class="task-right" id="btn-english"></div>
+  </div>
+
+  <div id="allDoneArea"></div>
+</div>
+
+<!-- 农场页 -->
+<div id="page-farm" class="page" style="display:none">
+  <div class="top-bar">
+    <div class="resource-bar">
+      <span class="resource-item">💰 <span id="fcoins">0</span></span>
+      <span class="resource-item">☀️ <span id="fsun">0</span></span>
+      <span class="resource-item">📜<span id="fseedC">0</span> 🔢<span id="fseedM">0</span> 🔤<span id="fseedE">0</span></span>
+    </div>
+    <div class="props-bar">
+      <span class="prop-tag">🌈<span id="pWater">0</span></span>
+      <span class="prop-tag">🌾<span id="pScare">0</span></span>
+      <span class="prop-tag">🐕<span id="pDog">0</span></span>
+      <span class="prop-tag shop" onclick="goPage('shop')">🛒 商店</span>
+    </div>
+  </div>
+
+  <div class="section-title">🌻 我的农场 <span style="font-size:13px;color:var(--muted);font-weight:400">点击空地种植，点击成熟作物收获</span></div>
+
+  <div class="plots-grid" id="plotsGrid"></div>
+</div>
+
+<!-- 商店页 -->
+<div id="page-shop" class="page" style="display:none">
+  <div class="top-bar"><div class="resource-bar"><span class="resource-item" style="margin:0 auto">💰 金币 <span id="shopCoins">0</span></span></div></div>
+  <div class="section-title">🛒 农场商店</div>
+  <div style="font-size:13px;color:var(--muted);text-align:center;margin:0 16px 16px">完成作业赚金币，来买道具和装饰吧~</div>
+  <div id="shopList"></div>
+</div>
+
+<!-- 记录页 -->
+<div id="page-record" class="page" style="display:none">
+  <div class="section-title">📅 打卡记录</div>
+  <div class="card" style="background:#fff;border-radius:16px;margin:8px 16px;padding:14px">
+    <div class="record-date">今日</div>
+    <div class="record-row" id="todayRecord"></div>
+  </div>
+  <div class="section-title">📜 历史记录</div>
+  <div id="historyList"></div>
+</div>
+
+<!-- 个人页 -->
+<div id="page-mine" class="page" style="display:none">
+  <div class="level-card">
+    <div class="avatar-circle"><span>🐣</span><span class="avatar-frame" id="mAvatarFrame"></span></div>
+    <div class="level-info">
+      <div class="level-name">小星</div>
+      <div class="level-num"><span id="mLevelTitle">农场萌新</span> · Lv.<span id="mLevel">0</span></div>
+      <div class="exp-bar"><div class="exp-fill" id="mExpFill" style="width:0%"></div></div>
+      <div style="margin-top:6px;display:flex;gap:12px;font-size:15px;font-weight:600">💰<span id="mCoins">0</span> ☀️<span id="mSun">0</span></div>
+    </div>
+  </div>
+  <div class="section-title">🏆 我的奖状</div>
+  <div id="certList"></div>
+  <div class="section-title">🎨 我的装饰</div>
+  <div id="decoList"></div>
+</div>
+
+<!-- 底部导航 -->
+<div class="tabbar">
+  <div class="tab-item active" onclick="goPage('home')"><span class="tab-icon">📋</span>作业</div>
+  <div class="tab-item" onclick="goPage('farm')"><span class="tab-icon">🌻</span>我的农场</div>
+  <div class="tab-item" onclick="goPage('shop')"><span class="tab-icon">🛒</span>商店</div>
+  <div class="tab-item" onclick="goPage('record')"><span class="tab-icon">📅</span>记录</div>
+  <div class="tab-item" onclick="goPage('mine')"><span class="tab-icon">🐣</span>我的</div>
+</div>
+
+<script>
+// ===== 配置 =====
+const CROPS = {
+  chinese: { name:'汉字萝卜', icon:'🥕', seedIcon:'📜', growHours:[0,0.02,0.05,0.1], stages:['seed','sprout','leaf','ripe'], reward:{coins:15,exp:8} },
+  math: { name:'数字向日葵', icon:'🌻', seedIcon:'🔢', growHours:[0,0.02,0.05,0.1], stages:['seed','sprout','leaf','ripe'], reward:{coins:15,exp:8} },
+  english: { name:'ABC草莓', icon:'🍓', seedIcon:'🔤', growHours:[0,0.02,0.05,0.1], stages:['seed','sprout','leaf','ripe'], reward:{coins:15,exp:8} }
+};
+const SHOP_ITEMS = [
+  {id:'rainbow_water',name:'🌈 彩虹水滴',desc:'让作物立刻成熟1阶段',price:30,type:'prop'},
+  {id:'scarecrow',name:'🌾 稻草人',desc:'24小时防小狗熊',price:50,type:'prop'},
+  {id:'guard_dog',name:'🐕 看门狗',desc:'7天防NPC偷金币',price:80,type:'prop'},
+  {id:'cert_gardener',name:'🏆 优秀小园丁奖状',desc:'虚拟奖状可截图',price:100,type:'decoration'},
+  {id:'avatar_crown',name:'👑 公主头像框',desc:'显示皇冠头像框',price:120,type:'decoration'},
+  {id:'avatar_rabbit',name:'🐰 兔兔头像框',desc:'显示兔兔头像框',price:120,type:'decoration'}
+];
+const BEAR_CHANCE = 0.6, THIEF_CHANCE = 0.3, THIEF_AMOUNT = [5,15];
+const EXP_PER_LEVEL = 50;
+const LEVEL_TITLES = ['农场萌新','小园丁','种植能手','农场主','农场达人','传奇农场主'];
+const REWARD = { SUN:1, SEED:1, COIN_ALL:20, EXP:10 };
+
+// ===== 数据层 =====
+function loadData() {
+  let d = localStorage.getItem('summerFarmH5');
+  if (!d) {
+    d = {
+      coins:0, sunshine:0, exp:0, level:0, lastDate:'',
+      seeds:{chinese:0,math:0,english:0},
+      inventory:{chinese:0,math:0,english:0},
+      plots: Array.from({length:6}, (_,i) => ({id:i, crop:null, stage:0, plantTime:null, waterTime:null, withered:false})),
+      homework:{date:'',chinese:false,math:false,english:false},
+      props:{rainbow_water:0,scarecrow:0,guard_dog:0,_recovered:false},
+      decorations:[], records:[]
+    };
+  } else {
+    d = JSON.parse(d);
+  }
+  return d;
+}
+function saveData(d) { localStorage.setItem('summerFarmH5', JSON.stringify(d)); }
+let DB = loadData();
+
+function todayStr() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+function checkDailyReset() {
+  const today = todayStr();
+  if (DB.lastDate !== today) {
+    if (DB.lastDate !== '') {
+      DB.records.unshift({date:DB.lastDate, chinese:DB.homework.chinese, math:DB.homework.math, english:DB.homework.english});
+      if (DB.records.length > 30) DB.records = DB.records.slice(0,30);
+    }
+    DB.homework = {date:today, chinese:false, math:false, english:false};
+    DB.lastDate = today;
+    DB.props._recovered = false;
+    saveData(DB);
+  }
+}
+
+function calcPlotState(plot) {
+  if (!plot.crop) return {stage:0, withered:false, ripe:false, empty:true};
+  const cfg = CROPS[plot.crop];
+  const elapsed = (Date.now() - plot.plantTime) / 1000 / 3600;
+  let stage = 0;
+  for (let i = 0; i < cfg.growHours.length; i++) if (elapsed >= cfg.growHours[i]) stage = i;
+  let withered = false;
+  if (stage === cfg.growHours.length - 1) {
+    if (elapsed - cfg.growHours[cfg.growHours.length-1] >= 24) withered = true;
+  }
+  return { stage, withered, ripe: stage === cfg.growHours.length-1 && !withered, empty:false };
+}
+
+// ===== 渲染 =====
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-' + page).style.display = 'block';
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (page === 'home') renderHome();
+  if (page === 'farm') renderFarm();
+  if (page === 'shop') renderShop();
+  if (page === 'record') renderRecord();
+  if (page === 'mine') renderMine();
+}
+
+function renderHome() {
+  checkDailyReset();
+  const doneCount = [DB.homework.chinese, DB.homework.math, DB.homework.english].filter(Boolean).length;
+  const allDone = doneCount === 3;
+  const levelTitle = LEVEL_TITLES[Math.min(DB.level, LEVEL_TITLES.length-1)];
+
+  document.getElementById('coins').textContent = DB.coins;
+  document.getElementById('sunshine').textContent = DB.sunshine;
+  document.getElementById('seedC').textContent = DB.seeds.chinese;
+  document.getElementById('seedM').textContent = DB.seeds.math;
+  document.getElementById('seedE').textContent = DB.seeds.english;
+  document.getElementById('levelTitle').textContent = levelTitle;
+  document.getElementById('level').textContent = DB.level;
+  document.getElementById('expFill').style.width = Math.min(100, DB.exp/EXP_PER_LEVEL*100) + '%';
+  document.getElementById('progress').textContent = Math.round(doneCount/3*100);
+
+  ['chinese','math','english'].forEach(s => {
+    const card = document.getElementById('card-' + s);
+    const btnArea = document.getElementById('btn-' + s);
+    if (DB.homework[s]) {
+      card.classList.add('done');
+      btnArea.innerHTML = '<span class="done-badge" onclick="undoSubject(\''+s+'\')">✅ 已完成</span>';
+    } else {
+      card.classList.remove('done');
+      btnArea.innerHTML = '<button class="btn-primary btn-sm" onclick="completeSubject(\''+s+'\')">完成</button>';
+    }
+  });
+
+  const ada = document.getElementById('allDoneArea');
+  if (allDone) {
+    ada.innerHTML = `<div class="all-done-card">
+      <div class="all-done-emoji">🎉</div>
+      <div class="all-done-text">今日作业全部完成！</div>
+      <div class="all-done-sub">已获得3☀️ + 3🌱 + ${REWARD.COIN_ALL}金币</div>
+      <button class="btn-primary" onclick="goPage2('farm')">去农场看看 🌱</button>
+      ${!DB.props._recovered ? '<button class="btn-recovery" onclick="claimRecovery()">🎁 领取恢复道具</button>' : ''}
+    </div>`;
+  } else {
+    ada.innerHTML = '';
+  }
+}
+
+function goPage2(page) {
+  // 从卡片内调用，手动切换tab
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-' + page).style.display = 'block';
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-item')[page === 'farm' ? 1 : 0].classList.add('active');
+  if (page === 'farm') renderFarm();
+}
+
+function completeSubject(s) {
+  checkDailyReset();
+  if (DB.homework[s]) { toast('这科作业今天已经完成啦~'); return; }
+  DB.homework[s] = true;
+  DB.sunshine += REWARD.SUN;
+  DB.seeds[s] += REWARD.SEED;
+  DB.exp += REWARD.EXP;
+  while (DB.exp >= EXP_PER_LEVEL) { DB.exp -= EXP_PER_LEVEL; DB.level++; }
+  const allDone = DB.homework.chinese && DB.homework.math && DB.homework.english;
+  let msg = `✅ ${s==='chinese'?'语文':s==='math'?'数学':'英语'}完成！+1☀️ +1${CROPS[s].seedIcon}种子`;
+  if (allDone) { DB.coins += REWARD.COIN_ALL; msg += `\n🎉 三科全完成！额外${REWARD.COIN_ALL}金币！`; }
+  saveData(DB);
+  showModal('reward', '🌟', msg);
+  renderHome();
+}
+
+function undoSubject(s) {
+  if (!DB.homework[s]) { toast('这科作业还没完成呢'); return; }
+  if (confirm('确定取消这科作业的打卡吗？奖励会扣回哦')) {
+    DB.homework[s] = false;
+    DB.sunshine = Math.max(0, DB.sunshine - REWARD.SUN);
+    DB.seeds[s] = Math.max(0, DB.seeds[s] - REWARD.SEED);
+    DB.exp = Math.max(0, DB.exp - REWARD.EXP);
+    saveData(DB);
+    renderHome();
+  }
+}
+
+function claimRecovery() {
+  const allDone = DB.homework.chinese && DB.homework.math && DB.homework.english;
+  if (!allDone) { toast('还有作业没完成，补完后才能领取哦'); return; }
+  if (DB.props._recovered) { toast('今天已经领取过了'); return; }
+  let recovered = 0;
+  DB.plots.forEach(p => { if (p.withered) { p.withered = false; recovered++; } });
+  DB.props._recovered = true;
+  DB.props.rainbow_water += 1;
+  saveData(DB);
+  toast(`🎉 恢复了${recovered}块枯萎作物，+1彩虹水滴`);
+  renderHome();
+}
+
+// ===== 农场 =====
+let currentPlotIndex = -1;
+
+function renderFarm() {
+  checkDailyReset();
+  document.getElementById('fcoins').textContent = DB.coins;
+  document.getElementById('fsun').textContent = DB.sunshine;
+  document.getElementById('fseedC').textContent = DB.seeds.chinese;
+  document.getElementById('fseedM').textContent = DB.seeds.math;
+  document.getElementById('fseedE').textContent = DB.seeds.english;
+  document.getElementById('pWater').textContent = DB.props.rainbow_water;
+  document.getElementById('pScare').textContent = DB.props.scarecrow;
+  document.getElementById('pDog').textContent = DB.props.guard_dog;
+
+  const grid = document.getElementById('plotsGrid');
+  grid.innerHTML = '';
+  DB.plots.forEach((plot, i) => {
+    const state = calcPlotState(plot);
+    const div = document.createElement('div');
+    div.className = 'plot' + (state.withered ? ' withered' : '');
+    if (plot.crop) {
+      const cfg = CROPS[plot.crop];
+      const icons = { seed:'🌱', sprout:'🌿', leaf:'🍀', ripe: cfg.icon };
+      const icon = state.withered ? '🥀' : (icons[cfg.stages[state.stage]] || '🌱');
+      const label = state.withered ? '枯萎了' : ['种子','发芽','生长','成熟'][state.stage];
+      div.innerHTML = `<div class="crop-icon ${state.ripe?'ripe':''}">${icon}</div><div class="crop-name">${cfg.name}</div><div class="crop-stage">${label}</div>`;
+    } else {
+      div.innerHTML = `<div class="empty-icon">🟫</div><div class="empty-text">点击种植</div>`;
+    }
+    div.onclick = () => onPlotTap(i);
+    grid.appendChild(div);
+  });
+}
+
+function onPlotTap(i) {
+  const plot = DB.plots[i];
+  const state = calcPlotState(plot);
+  if (!plot.crop) {
+    currentPlotIndex = i;
+    showPlantModal();
+  } else if (state.withered) {
+    plot.crop = null; plot.stage = 0; plot.plantTime = null;
+    saveData(DB);
+    toast('清理了枯萎的作物');
+    renderFarm();
+  } else if (state.ripe) {
+    const cfg = CROPS[plot.crop];
+    DB.inventory[plot.crop] = (DB.inventory[plot.crop]||0) + 1;
+    DB.coins += cfg.reward.coins;
+    DB.exp += cfg.reward.exp;
+    while (DB.exp >= EXP_PER_LEVEL) { DB.exp -= EXP_PER_LEVEL; DB.level++; }
+    plot.crop = null; plot.stage = 0; plot.plantTime = null;
+    saveData(DB);
+    toast(`收获${cfg.name}！+${cfg.reward.coins}💰 +${cfg.reward.exp}经验`);
+    renderFarm();
+  } else {
+    currentPlotIndex = i;
+    showPropModal();
+  }
+}
+
+function showPlantModal() {
+  const modal = document.createElement('div');
+  modal.className = 'modal-mask';
+  modal.id = 'plantModal';
+  modal.innerHTML = `
+    <div class="plant-modal" onclick="event.stopPropagation()">
+      <div class="modal-title">🌱 选择种子</div>
+      <div class="seed-options">
+        <div class="seed-option" onclick="doPlant('chinese')"><div class="seed-icon">📜</div><div class="seed-name">汉字萝卜</div><div class="seed-count">x${DB.seeds.chinese}</div></div>
+        <div class="seed-option" onclick="doPlant('math')"><div class="seed-icon">🔢</div><div class="seed-name">数字向日葵</div><div class="seed-count">x${DB.seeds.math}</div></div>
+        <div class="seed-option" onclick="doPlant('english')"><div class="seed-icon">🔤</div><div class="seed-name">ABC草莓</div><div class="seed-count">x${DB.seeds.english}</div></div>
+      </div>
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+    </div>`;
+  modal.onclick = closeModal;
+  document.body.appendChild(modal);
+}
+
+function doPlant(s) {
+  if (DB.seeds[s] <= 0) { toast('种子不够啦，去完成作业获得种子吧！'); return; }
+  const plot = DB.plots[currentPlotIndex];
+  if (plot.crop) { toast('这块地已经有作物啦'); return; }
+  DB.seeds[s]--;
+  plot.crop = s;
+  plot.stage = 0;
+  plot.plantTime = Date.now();
+  saveData(DB);
+  closeModal();
+  toast(`种下了${CROPS[s].name}种子~`);
+  renderFarm();
+}
+
+function showPropModal() {
+  const modal = document.createElement('div');
+  modal.className = 'modal-mask';
+  modal.id = 'propModal';
+  modal.innerHTML = `
+    <div class="prop-modal" onclick="event.stopPropagation()">
+      <div class="modal-title">💦 照顾作物</div>
+      <div class="prop-option" onclick="doWater()"><div class="prop-icon">💧</div><div><div class="prop-name">浇水</div><div class="prop-desc">加速50%生长</div></div></div>
+      <div class="prop-option" onclick="doRainbow()"><div class="prop-icon">🌈</div><div><div class="prop-name">彩虹水滴</div><div class="prop-desc">立刻进入下一阶段（剩${DB.props.rainbow_water}个）</div></div></div>
+      <button class="btn-cancel" onclick="closeModal()">关闭</button>
+    </div>`;
+  modal.onclick = closeModal;
+  document.body.appendChild(modal);
+}
+
+function doWater() {
+  const plot = DB.plots[currentPlotIndex];
+  if (!plot.crop) { closeModal(); return; }
+  plot.plantTime += 0.5 * 3600 * 1000; // 简化：加速半小时（对应0.5h阶段）
+  saveData(DB);
+  closeModal();
+  toast('浇水成功，作物长得更快啦~💦');
+  renderFarm();
+}
+
+function doRainbow() {
+  if (DB.props.rainbow_water <= 0) { toast('没有彩虹水滴啦，去商店购买'); return; }
+  const plot = DB.plots[currentPlotIndex];
+  if (!plot.crop) { closeModal(); return; }
+  const state = calcPlotState(plot);
+  if (state.ripe) { toast('已经成熟了'); closeModal(); return; }
+  const cfg = CROPS[plot.crop];
+  const nextStage = state.stage + 1;
+  if (nextStage < cfg.growHours.length) {
+    plot.plantTime = Date.now() - cfg.growHours[nextStage] * 3600 * 1000;
+  }
+  DB.props.rainbow_water--;
+  saveData(DB);
+  closeModal();
+  toast('🌈 彩虹水滴生效！');
+  renderFarm();
+}
+
+function closeModal() {
+  document.querySelectorAll('.modal-mask').forEach(m => m.remove());
+}
+
+// ===== 进入农场检查 =====
+let farmChecked = false;
+function checkFarmEnter() {
+  const undone = [];
+  if (!DB.homework.chinese) undone.push('语文');
+  if (!DB.homework.math) undone.push('数学');
+  if (!DB.homework.english) undone.push('英语');
+
+  if (undone.length > 0 && !farmChecked) {
+    farmChecked = true;
+    const warnMsg = `还有${undone.join('、')}作业没完成哦~\n小狗熊可能会来捣乱！`;
+
+    let bearMsg = '', thiefMsg = '';
+    // 熊
+    if (Math.random() < BEAR_CHANCE) {
+      const plots = DB.plots.filter(p => p.crop && !p.withered);
+      if (plots.length > 0) {
+        if (DB.props.scarecrow > 0) { DB.props.scarecrow--; bearMsg = '🌾 稻草人赶走了小狗熊！'; }
+        else {
+          const target = plots[Math.floor(Math.random()*plots.length)];
+          const state = calcPlotState(target);
+          if (state.stage > 0) {
+            const cfg = CROPS[target.crop];
+            target.plantTime = Date.now() - cfg.growHours[state.stage-1] * 3600 * 1000;
+          } else { target.withered = true; }
+          bearMsg = '🐻 小狗熊破坏了你的作物！';
+          showBearAnim();
+        }
+        saveData(DB);
+      }
+    }
+    // 小偷
+    if (Math.random() < THIEF_CHANCE) {
+      if (DB.props.guard_dog > 0) { DB.props.guard_dog--; thiefMsg = '🐕 看门狗赶走了小偷！'; }
+      else {
+        const stolen = Math.floor(Math.random()*(THIEF_AMOUNT[1]-THIEF_AMOUNT[0]+1))+THIEF_AMOUNT[0];
+        const actual = Math.min(stolen, DB.coins);
+        DB.coins -= actual;
+        thiefMsg = `🦊 NPC小偷偷走了${actual}金币！`;
+        showThiefAnim();
+      }
+      saveData(DB);
+    }
+
+    showWarnModal(warnMsg, bearMsg, thiefMsg);
+  }
+}
+
+function showBearAnim() {
+  const div = document.createElement('div');
+  div.className = 'bear-anim';
+  div.innerHTML = '<div class="bear-emoji">🐻</div>';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 3000);
+}
+function showThiefAnim() {
+  const div = document.createElement('div');
+  div.className = 'thief-anim';
+  div.innerHTML = '<div class="thief-emoji">🦊</div>';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 3000);
+}
+
+function showWarnModal(warn, bear, thief) {
+  const modal = document.createElement('div');
+  modal.className = 'modal-mask';
+  modal.innerHTML = `
+    <div class="warn-modal" onclick="event.stopPropagation()">
+      <div class="warn-emoji">⚠️</div>
+      <div class="warn-text">${warn}</div>
+      ${bear ? `<div class="punish-msg">${bear}</div>` : ''}
+      ${thief ? `<div class="punish-msg">${thief}</div>` : ''}
+      <div class="warn-actions">
+        <button class="btn-primary" onclick="closeModal();goPageFromModal('home')">去写作业</button>
+        <button class="btn-cancel" onclick="closeModal()">先逛逛农场</button>
+      </div>
+    </div>`;
+  modal.onclick = closeModal;
+  document.body.appendChild(modal);
+}
+
+function goPageFromModal(page) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-' + page).style.display = 'block';
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-item')[page === 'home' ? 0 : 1].classList.add('active');
+  if (page === 'home') renderHome();
+}
+
+// ===== 商店 =====
+function renderShop() {
+  document.getElementById('shopCoins').textContent = DB.coins;
+  const list = document.getElementById('shopList');
+  list.innerHTML = '';
+  SHOP_ITEMS.forEach(item => {
+    const owned = item.type === 'decoration' && DB.decorations.includes(item.id);
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `
+      <div>
+        <div class="item-name">${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        <div class="item-price">💰 ${item.price}</div>
+      </div>
+      <div>${owned ? '<span class="owned-badge">已拥有</span>' : `<button class="btn-primary btn-sm" onclick="buyItem('${item.id}')">购买</button>`}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function buyItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (DB.coins < item.price) { toast('金币不够啦~'); return; }
+  if (confirm(`花${item.price}金币购买「${item.name}」？`)) {
+    DB.coins -= item.price;
+    if (item.type === 'prop') DB.props[item.id] = (DB.props[item.id]||0) + 1;
+    else if (!DB.decorations.includes(item.id)) DB.decorations.push(item.id);
+    saveData(DB);
+    showModal('success', '🎉', `购买成功！获得了 ${item.name}`);
+    renderShop();
+  }
+}
+
+// ===== 记录 =====
+function renderRecord() {
+  const today = document.getElementById('todayRecord');
+  today.innerHTML = `
+    <div class="record-cell">${DB.homework.chinese?'✅':'⬜'}<span style="font-size:14px">📖</span></div>
+    <div class="record-cell">${DB.homework.math?'✅':'⬜'}<span style="font-size:14px">🔢</span></div>
+    <div class="record-cell">${DB.homework.english?'✅':'⬜'}<span style="font-size:14px">🔤</span></div>`;
+  const hist = document.getElementById('historyList');
+  if (DB.records.length === 0) {
+    hist.innerHTML = '<div class="empty-box"><div class="empty-icon">📭</div><div class="empty-text">还没有历史记录</div><div class="empty-sub">明天就能看到啦</div></div>';
+  } else {
+    hist.innerHTML = DB.records.map(r => `
+      <div style="background:#fff;border-radius:12px;margin:8px 16px;padding:14px">
+        <div class="record-date">${r.date}</div>
+        <div class="record-row">
+          <div class="record-cell">${r.chinese?'✅':'⬜'}<span style="font-size:14px">📖</span></div>
+          <div class="record-cell">${r.math?'✅':'⬜'}<span style="font-size:14px">🔢</span></div>
+          <div class="record-cell">${r.english?'✅':'⬜'}<span style="font-size:14px">🔤</span></div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ===== 个人 =====
+function renderMine() {
+  const levelTitle = LEVEL_TITLES[Math.min(DB.level, LEVEL_TITLES.length-1)];
+  document.getElementById('mLevelTitle').textContent = levelTitle;
+  document.getElementById('mLevel').textContent = DB.level;
+  document.getElementById('mExpFill').style.width = Math.min(100, DB.exp/EXP_PER_LEVEL*100) + '%';
+  document.getElementById('mCoins').textContent = DB.coins;
+  document.getElementById('mSun').textContent = DB.sunshine;
+
+  let frame = '';
+  if (DB.decorations.includes('avatar_crown')) frame = '👑';
+  else if (DB.decorations.includes('avatar_rabbit')) frame = '🐰';
+  document.getElementById('mAvatarFrame').textContent = frame;
+
+  const certList = document.getElementById('certList');
+  if (DB.decorations.includes('cert_gardener')) {
+    certList.innerHTML = `<div class="cert-card"><div class="cert-emoji">🏆</div><div class="cert-name">优秀小园丁奖状</div><div class="cert-desc">完成了全部暑假作业并照顾农场</div><button class="btn-primary btn-sm" onclick="toast('请截屏保存奖状~')">截屏保存</button></div>`;
+  } else {
+    certList.innerHTML = '<div class="empty-box"><div class="empty-icon">🏅</div><div class="empty-text">还没有奖状~</div><div class="empty-sub">去商店购买虚拟奖状吧</div></div>';
+  }
+
+  const decoList = document.getElementById('decoList');
+  const decos = SHOP_ITEMS.filter(i => i.type === 'decoration' && DB.decorations.includes(i.id));
+  if (decos.length === 0) {
+    decoList.innerHTML = '<div class="empty-box"><div class="empty-icon">🖼️</div><div class="empty-text">还没有装饰品~</div><div class="empty-sub">去商店购买头像框和背景吧</div></div>';
+  } else {
+    decoList.innerHTML = decos.map(d => `<div class="deco-item"><div class="deco-name">${d.name}</div><div class="deco-desc">${d.desc}</div></div>`).join('');
+  }
+}
+
+// ===== 工具 =====
+function toast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#5A4A6A;color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;z-index:200;opacity:0;transition:.3s';
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '1'; }, 10);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2200);
+}
+
+function showModal(type, emoji, msg) {
+  const modal = document.createElement('div');
+  modal.className = 'modal-mask';
+  modal.innerHTML = `
+    <div class="${type}-modal" onclick="event.stopPropagation()" style="padding:24px;text-align:center;background:#fff;border-radius:16px;animation:popIn .3s ease">
+      <div class="reward-emoji">${emoji}</div>
+      <div class="reward-text">${msg}</div>
+      <button class="btn-primary" onclick="closeModal()">好耶！</button>
+    </div>`;
+  modal.onclick = closeModal;
+  document.body.appendChild(modal);
+}
+
+// 初始化
+checkDailyReset();
+renderHome();
+
+// 农场tab点击时检查
+document.querySelectorAll('.tab-item')[1].addEventListener('click', function() {
+  setTimeout(checkFarmEnter, 100);
+});
+
+// 定时刷新农场作物状态
+setInterval(() => {
+  if (document.getElementById('page-farm').style.display !== 'none') renderFarm();
+}, 5000);
+</script>
+</body>
+</html>
